@@ -16,9 +16,11 @@
       --accent: #58a6ff;
       --treadmill: #2ea043;
       --strength: #f78166;
+      --pushups: #f0883e;
       --game: #a371f7;
       --movie: #d29922;
       --series: #39c5cf;
+      --book: #db61a2;
       --danger: #f85149;
       --radius: 10px;
     }
@@ -46,13 +48,7 @@
       top: 0;
       z-index: 50;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.15rem;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
     .brand span { color: var(--accent); }
     nav { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
@@ -67,11 +63,7 @@
       transition: 0.2s;
     }
     .tab-btn:hover { color: var(--text); background: var(--surface-2); }
-    .tab-btn.active {
-      color: var(--text);
-      background: var(--surface-2);
-      border-color: var(--border);
-    }
+    .tab-btn.active { color: var(--text); background: var(--surface-2); border-color: var(--border); }
 
     .sync-badge {
       font-size: 0.8rem;
@@ -102,11 +94,7 @@
       transition: opacity 0.2s;
     }
     .btn:hover { opacity: 0.9; }
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
 
@@ -120,16 +108,14 @@
       font-size: 0.9rem;
       font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
+    textarea { resize: vertical; min-height: 76px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
 
     /* Calendar Layout */
     .calendar-layout {
       display: grid;
-      grid-template-columns: 1fr 390px;
+      grid-template-columns: 1fr 400px;
       gap: 20px;
       align-items: start;
     }
@@ -144,12 +130,7 @@
       padding: 18px;
     }
 
-    .cal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .cal-title { font-size: 1.2rem; font-weight: 700; text-transform: capitalize; }
     .cal-controls { display: flex; gap: 6px; }
 
@@ -162,54 +143,55 @@
       margin-bottom: 8px;
       font-weight: 600;
     }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .cal-day {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      min-height: 86px;
+      min-height: 88px;
       padding: 6px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: border-color 0.15s, transform 0.1s;
+      position: relative;
+      transition: border-color 0.15s;
     }
     .cal-day:hover { border-color: var(--accent); }
     .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
     .cal-day.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
     .cal-day.selected { background: #1c2430; border-color: #79c0ff; }
     .day-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 600; }
-    .day-mood { font-size: 0.8rem; }
+    .day-icons { display: flex; align-items: center; gap: 3px; font-size: 0.78rem; }
     .day-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      display: inline-block;
-    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
     .dot.treadmill { background: var(--treadmill); }
     .dot.strength { background: var(--strength); }
+    .dot.pushups { background: var(--pushups); }
     .dot.game { background: var(--game); }
     .dot.movie { background: var(--movie); }
     .dot.series { background: var(--series); }
+    .dot.book { background: var(--book); }
 
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
       margin-top: 14px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
-    .legend span { display: flex; align-items: center; gap: 6px; }
+    .legend span { display: flex; align-items: center; gap: 5px; }
 
     /* Day Inspector Panel */
-    .panel-date { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; color: var(--accent); }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .panel-date { font-size: 1.05rem; font-weight: 700; color: var(--accent); text-transform: capitalize; }
     .mood-picker { display: flex; gap: 6px; margin-bottom: 12px; }
     .mood-btn {
       flex: 1;
@@ -240,63 +222,83 @@
     }
     .entry-item.treadmill { border-left-color: var(--treadmill); }
     .entry-item.strength { border-left-color: var(--strength); }
+    .entry-item.pushups { border-left-color: var(--pushups); }
     .entry-item.game { border-left-color: var(--game); }
     .entry-item.movie { border-left-color: var(--movie); }
     .entry-item.series { border-left-color: var(--series); }
+    .entry-item.book { border-left-color: var(--book); }
     .entry-title { font-weight: 600; font-size: 0.9rem; }
     .entry-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-    .del-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 1rem;
-      padding: 2px 6px;
-    }
+    .del-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; }
     .del-btn:hover { color: var(--danger); }
+
+    /* Modal de Día Expandido */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(3px);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-title { font-size: 1.35rem; font-weight: 700; color: var(--accent); text-transform: capitalize; }
+    .modal-close {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    .modal-close:hover { border-color: var(--danger); color: var(--danger); }
+    .modal-section { margin-bottom: 18px; }
+    .modal-section h4 { font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
 
     /* Stats View */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-    }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
     .kpi-label { font-size: 0.8rem; color: var(--muted); }
-    .kpi-value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
     .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
-    .charts-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 18px;
-      margin-top: 20px;
-    }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; margin-top: 20px; }
     .chart-box { position: relative; height: 270px; margin-top: 10px; }
 
     /* Heatmap */
     .heatmap-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
     .heatmap-wrapper { overflow-x: auto; padding-bottom: 6px; }
-    .heatmap-grid {
-      display: grid;
-      grid-template-rows: repeat(7, 13px);
-      grid-auto-flow: column;
-      gap: 3px;
-      width: max-content;
-    }
-    .hm-cell {
-      width: 13px;
-      height: 13px;
-      border-radius: 3px;
-      background: #161b22;
-      border: 1px solid #21262d;
-    }
+    .heatmap-grid { display: grid; grid-template-rows: repeat(7, 13px); grid-auto-flow: column; gap: 3px; width: max-content; }
+    .hm-cell { width: 13px; height: 13px; border-radius: 3px; background: #161b22; border: 1px solid #21262d; }
     .hm-l1 { background: #0e4429; border-color: #0e4429; }
     .hm-l2 { background: #006d32; border-color: #006d32; }
     .hm-l3 { background: #26a641; border-color: #26a641; }
@@ -352,16 +354,25 @@
 
           <div class="legend">
             <span><i class="dot treadmill"></i> Caminadora</span>
-            <span><i class="dot strength"></i> Fuerza / Gym</span>
-            <span><i class="dot game"></i> Videojuegos</span>
+            <span><i class="dot strength"></i> Mancuernas</span>
+            <span><i class="dot pushups"></i> Lagartijas</span>
+            <span><i class="dot game"></i> Juegos</span>
             <span><i class="dot movie"></i> Películas</span>
             <span><i class="dot series"></i> Series</span>
+            <span><i class="dot book"></i> Libros</span>
+            <span>📝 Nota</span>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--muted); margin-top: 8px;">
+            💡 Tip: Haz doble clic en cualquier día (o usa el botón <strong>⤢ Expandir</strong>) para verlo en pantalla amplia.
           </div>
         </div>
 
         <!-- PANEL LATERAL DEL DÍA -->
         <div class="card">
-          <div class="panel-date" id="selectedDateLabel">Selecciona un día</div>
+          <div class="panel-header">
+            <div class="panel-date" id="selectedDateLabel">Selecciona un día</div>
+            <button class="btn btn-secondary btn-sm" onclick="openDayModal()">⤢ Expandir</button>
+          </div>
 
           <label>Estado de ánimo del día</label>
           <div class="mood-picker" id="moodPicker">
@@ -373,16 +384,18 @@
           </div>
 
           <div style="margin-bottom: 14px;">
-            <label>Nota rápida del día</label>
-            <input type="text" id="dayNote" placeholder="Ej. Buen entreno, dormí 7h..." onchange="saveDayNote()" />
+            <label>📝 Notas del día</label>
+            <textarea id="dayNote" placeholder="Escribe tus pensamientos, resumen del día, metas..." oninput="saveDayNote(this.value)"></textarea>
           </div>
 
           <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
 
           <label>Agregar actividad</label>
           <select id="entryType" onchange="renderDynamicFields()">
-            <option value="treadmill">🏃 Caminadora (Cardio)</option>
-            <option value="strength">🏋️ Entrenamiento de Fuerza</option>
+            <option value="treadmill">🏃 Caminadora</option>
+            <option value="strength">🏋️ Fuerza (Mancuernas)</option>
+            <option value="pushups">💪 Lagartijas</option>
+            <option value="book">📚 Libro</option>
             <option value="game">🎮 Videojuego</option>
             <option value="movie">🎬 Película</option>
             <option value="series">📺 Serie</option>
@@ -410,9 +423,11 @@
           </div>
           <select id="heatmapFilter" style="width: auto;" onchange="renderHeatmap()">
             <option value="all">Todas las actividades</option>
-            <option value="workout">Todo Entrenamiento (Caminadora + Gym)</option>
+            <option value="workout">Todo Entrenamiento (Caminadora + Mancuernas + Lagartijas)</option>
             <option value="treadmill">Solo Caminadora</option>
-            <option value="strength">Solo Fuerza / Gym</option>
+            <option value="strength">Solo Mancuernas</option>
+            <option value="pushups">Solo Lagartijas</option>
+            <option value="book">Solo Libros</option>
             <option value="game">Solo Videojuegos</option>
             <option value="media">Películas y Series</option>
           </select>
@@ -428,7 +443,7 @@
           <div class="chart-box"><canvas id="treadmillChart"></canvas></div>
         </div>
         <div class="card">
-          <strong>Volumen de Fuerza (Tonelaje kg por sesión)</strong>
+          <strong>Volumen con Mancuernas (kg por sesión)</strong>
           <div class="chart-box"><canvas id="strengthChart"></canvas></div>
         </div>
         <div class="card">
@@ -488,6 +503,37 @@
     </section>
   </main>
 
+  <!-- MODAL: VISTA EXPANDIDA DEL DÍA -->
+  <div id="dayModal" class="modal-overlay" onclick="if(event.target === this) closeDayModal()">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div class="modal-title" id="modalDateLabel"></div>
+        <button class="modal-close" onclick="closeDayModal()">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <h4>Estado de ánimo</h4>
+        <div class="mood-picker" id="modalMoodPicker">
+          <button class="mood-btn" data-mood="1" onclick="setMood(1)">😫</button>
+          <button class="mood-btn" data-mood="2" onclick="setMood(2)">😕</button>
+          <button class="mood-btn" data-mood="3" onclick="setMood(3)">😐</button>
+          <button class="mood-btn" data-mood="4" onclick="setMood(4)">🙂</button>
+          <button class="mood-btn" data-mood="5" onclick="setMood(5)">🔥</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>📝 Notas del día</h4>
+        <textarea id="modalDayNote" style="min-height: 120px;" placeholder="Escribe aquí tus notas detalladas del día..." oninput="saveDayNote(this.value)"></textarea>
+      </div>
+
+      <div class="modal-section">
+        <h4>Actividades registradas</h4>
+        <div class="entries-list" id="modalEntriesList" style="max-height: none;"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ===================== ESTADO Y ALMACENAMIENTO =====================
     const STORAGE_KEY = 'chronolog_os_data_v1';
@@ -514,6 +560,9 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       renderCalendar();
       renderDayPanel();
+      if (document.getElementById('dayModal').classList.contains('open')) {
+        renderDayModal();
+      }
     }
 
     function formatDateKey(d) {
@@ -565,7 +614,6 @@
       label.textContent = monthDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
 
       grid.innerHTML = '';
-      // Lunes = 0 ... Domingo = 6
       let startDay = monthDate.getDay() - 1;
       if (startDay < 0) startDay = 6;
 
@@ -594,10 +642,11 @@
         }
 
         const moodEmoji = dayData && dayData.mood ? moodIcons[dayData.mood] : '';
+        const noteIcon = dayData && dayData.note && dayData.note.trim() ? '📝' : '';
         cell.innerHTML = `
           <div class="day-top">
             <span>${d}</span>
-            <span class="day-mood">${moodEmoji}</span>
+            <span class="day-icons">${noteIcon}${moodEmoji}</span>
           </div>
           <div class="day-dots">${dotsHtml}</div>
         `;
@@ -606,33 +655,30 @@
           renderCalendar();
           renderDayPanel();
         };
+        cell.ondblclick = () => {
+          selectedDateKey = key;
+          renderCalendar();
+          renderDayPanel();
+          openDayModal();
+        };
         grid.appendChild(cell);
       }
     }
 
-    // ===================== PANEL DEL DÍA =====================
-    function renderDayPanel() {
+    // ===================== PANEL Y MODAL DEL DÍA =====================
+    function getFormattedSelectedDate() {
       const [y, m, d] = selectedDateKey.split('-').map(Number);
       const dateObj = new Date(y, m - 1, d);
-      document.getElementById('selectedDateLabel').textContent =
-        dateObj.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      return dateObj.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
 
-      const dayData = appData.days[selectedDateKey] || { mood: null, note: '', entries: [] };
-
-      document.querySelectorAll('.mood-btn').forEach(btn => {
-        btn.classList.toggle('active', Number(btn.dataset.mood) === dayData.mood);
-      });
-      document.getElementById('dayNote').value = dayData.note || '';
-
-      const list = document.getElementById('entriesList');
-      list.innerHTML = '';
-
-      if (dayData.entries.length === 0) {
-        list.innerHTML = '<div style="color: var(--muted); font-size: 0.85rem; text-align:center; padding: 14px;">Sin actividades registradas este día.</div>';
+    function renderEntriesInto(containerEl, entries) {
+      containerEl.innerHTML = '';
+      if (entries.length === 0) {
+        containerEl.innerHTML = '<div style="color: var(--muted); font-size: 0.85rem; text-align:center; padding: 14px;">Sin actividades registradas este día.</div>';
         return;
       }
-
-      dayData.entries.forEach(entry => {
+      entries.forEach(entry => {
         const div = document.createElement('div');
         div.className = `entry-item ${entry.type}`;
         div.innerHTML = `
@@ -642,13 +688,50 @@
           </div>
           <button class="del-btn" title="Eliminar" onclick="deleteEntry('${entry.id}')">✕</button>
         `;
-        list.appendChild(div);
+        containerEl.appendChild(div);
       });
     }
 
+    function renderDayPanel() {
+      document.getElementById('selectedDateLabel').textContent = getFormattedSelectedDate();
+      const dayData = appData.days[selectedDateKey] || { mood: null, note: '', entries: [] };
+
+      document.querySelectorAll('#moodPicker .mood-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.mood) === dayData.mood);
+      });
+      const noteEl = document.getElementById('dayNote');
+      if (document.activeElement !== noteEl) noteEl.value = dayData.note || '';
+
+      renderEntriesInto(document.getElementById('entriesList'), dayData.entries);
+    }
+
+    function openDayModal() {
+      document.getElementById('dayModal').classList.add('open');
+      renderDayModal();
+    }
+
+    function closeDayModal() {
+      document.getElementById('dayModal').classList.remove('open');
+    }
+
+    function renderDayModal() {
+      document.getElementById('modalDateLabel').textContent = getFormattedSelectedDate();
+      const dayData = appData.days[selectedDateKey] || { mood: null, note: '', entries: [] };
+
+      document.querySelectorAll('#modalMoodPicker .mood-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.mood) === dayData.mood);
+      });
+      const modalNote = document.getElementById('modalDayNote');
+      if (document.activeElement !== modalNote) modalNote.value = dayData.note || '';
+
+      renderEntriesInto(document.getElementById('modalEntriesList'), dayData.entries);
+    }
+
     function formatEntryTitle(e) {
-      if (e.type === 'treadmill') return `🏃 Caminadora — ${e.mode || 'Carrera/Caminata'}`;
-      if (e.type === 'strength') return `🏋️ ${e.exercise}`;
+      if (e.type === 'treadmill') return `🏃 Caminadora`;
+      if (e.type === 'strength') return `🏋️ ${e.exercise} (Mancuernas)`;
+      if (e.type === 'pushups') return `💪 Lagartijas — ${e.variant || 'Normales'}`;
+      if (e.type === 'book') return `📚 ${e.title}`;
       if (e.type === 'game') return `🎮 ${e.title}`;
       if (e.type === 'movie') return `🎬 ${e.title}`;
       if (e.type === 'series') return `📺 ${e.title}`;
@@ -657,11 +740,18 @@
 
     function formatEntryMeta(e) {
       if (e.type === 'treadmill') {
-        return `${e.duration} min · ${e.distance} km · ${e.speed} km/h · Incl: ${e.incline}% · ~${e.calories} kcal`;
+        return `${e.duration} min · ${e.distance} km · ${e.speed} km/h · ${e.calories} kcal`;
       }
       if (e.type === 'strength') {
         const vol = (e.sets * e.reps * e.weight).toFixed(0);
-        return `${e.sets} series × ${e.reps} reps @ ${e.weight} kg (Volumen: ${vol} kg)`;
+        return `${e.sets} series × ${e.reps} reps @ ${e.weight} kg c/mancuerna (Vol: ${vol} kg)`;
+      }
+      if (e.type === 'pushups') {
+        const total = e.total || (e.sets * e.reps);
+        return `${e.sets} series × ${e.reps} reps = ${total} lagartijas totales`;
+      }
+      if (e.type === 'book') {
+        return `${e.pages} páginas · ${e.status || 'Leyendo'} · ${'⭐'.repeat(e.rating || 4)}`;
       }
       if (e.type === 'game') {
         return `${e.minutes} min · ${e.platform || 'PC'} · ${e.status || 'Jugando'}`;
@@ -681,10 +771,17 @@
       saveData();
     }
 
-    function saveDayNote() {
+    function saveDayNote(val) {
       const day = getDayObj(selectedDateKey);
-      day.note = document.getElementById('dayNote').value.trim();
-      saveData();
+      day.note = val;
+      appData.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      // Sincronizar ambos textareas y el ícono 📝 en el calendario
+      const side = document.getElementById('dayNote');
+      const modal = document.getElementById('modalDayNote');
+      if (side && side.value !== val) side.value = val;
+      if (modal && modal.value !== val) modal.value = val;
+      renderCalendar();
     }
 
     function renderDynamicFields() {
@@ -693,35 +790,62 @@
 
       if (type === 'treadmill') {
         box.innerHTML = `
-          <div class="form-full">
-            <label>Modalidad</label>
-            <select id="f_mode">
-              <option value="Caminata rápida">Caminata rápida</option>
-              <option value="Trote continuo">Trote continuo</option>
-              <option value="Intervalos HIIT">Intervalos HIIT</option>
-              <option value="Inclinación (12-3-30)">Inclinación (12-3-30)</option>
-            </select>
-          </div>
-          <div><label>Duración (min)</label><input id="f_duration" type="number" min="1" step="1" required placeholder="30"></div>
-          <div><label>Distancia (km)</label><input id="f_distance" type="number" min="0.1" step="0.1" required placeholder="3.5"></div>
-          <div><label>Velocidad prom. (km/h)</label><input id="f_speed" type="number" min="1" step="0.1" required placeholder="6.5"></div>
-          <div><label>Inclinación (%)</label><input id="f_incline" type="number" min="0" max="25" step="0.5" value="2"></div>
-          <div class="form-full"><label>Calorías (opcional, se calcula si lo dejas vacío)</label><input id="f_calories" type="number" placeholder="Automático"></div>
+          <div><label>Tiempo (min)</label><input id="f_duration" type="number" min="1" step="1" required placeholder="30"></div>
+          <div><label>Distancia recorrida (km)</label><input id="f_distance" type="number" min="0.1" step="0.1" required placeholder="3.5"></div>
+          <div><label>Velocidad (km/h)</label><input id="f_speed" type="number" min="0.5" step="0.1" required placeholder="6.5"></div>
+          <div><label>Calorías (kcal)</label><input id="f_calories" type="number" min="1" step="1" required placeholder="250"></div>
         `;
       } else if (type === 'strength') {
         box.innerHTML = `
           <div class="form-full">
-            <label>Ejercicio</label>
-            <input id="f_exercise" type="text" list="exerciseList" required placeholder="Ej. Press Banca, Sentadilla...">
+            <label>Ejercicio con mancuernas</label>
+            <input id="f_exercise" type="text" list="exerciseList" required placeholder="Ej. Curl de Bíceps, Press...">
             <datalist id="exerciseList">
-              <option value="Press Banca"><option value="Sentadilla"><option value="Peso Muerto">
-              <option value="Press Militar"><option value="Remo con Barra"><option value="Dominadas">
-              <option value="Curl de Bíceps"><option value="Prensa de Piernas">
+              <option value="Curl de Bíceps"><option value="Press de Pecho"><option value="Press de Hombros">
+              <option value="Elevaciones Laterales"><option value="Remo con Mancuerna"><option value="Sentadilla Goblet">
+              <option value="Zancadas"><option value="Extensión de Tríceps"><option value="Peso Muerto Rumano">
             </datalist>
           </div>
           <div><label>Series</label><input id="f_sets" type="number" min="1" required value="4"></div>
-          <div><label>Repeticiones</label><input id="f_reps" type="number" min="1" required value="10"></div>
-          <div class="form-full"><label>Peso (kg)</label><input id="f_weight" type="number" min="0" step="0.5" required placeholder="50"></div>
+          <div><label>Repeticiones</label><input id="f_reps" type="number" min="1" required value="12"></div>
+          <div class="form-full"><label>Peso por mancuerna (kg)</label><input id="f_weight" type="number" min="0.5" step="0.5" required placeholder="10"></div>
+        `;
+      } else if (type === 'pushups') {
+        box.innerHTML = `
+          <div class="form-full">
+            <label>Tipo de lagartija</label>
+            <select id="f_variant">
+              <option value="Normales">Normales</option>
+              <option value="Diamante">Diamante</option>
+              <option value="Abiertas">Abiertas</option>
+              <option value="Inclinadas">Inclinadas</option>
+              <option value="Declinadas">Declinadas</option>
+            </select>
+          </div>
+          <div><label>Series</label><input id="f_sets" type="number" min="1" required value="3"></div>
+          <div><label>Reps por serie</label><input id="f_reps" type="number" min="1" required value="15"></div>
+        `;
+      } else if (type === 'book') {
+        box.innerHTML = `
+          <div class="form-full"><label>Título del libro</label><input id="f_title" type="text" required placeholder="Ej. Hábitos Atómicos"></div>
+          <div><label>Páginas leídas</label><input id="f_pages" type="number" min="1" required placeholder="25"></div>
+          <div>
+            <label>Estado</label>
+            <select id="f_status">
+              <option value="Leyendo">Leyendo</option>
+              <option value="Terminado">Terminado</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <label>Calificación</label>
+            <select id="f_rating">
+              <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+              <option value="4" selected>⭐⭐⭐⭐ (4)</option>
+              <option value="3">⭐⭐⭐ (3)</option>
+              <option value="2">⭐⭐ (2)</option>
+              <option value="1">⭐ (1)</option>
+            </select>
+          </div>
         `;
       } else if (type === 'game') {
         box.innerHTML = `
@@ -779,14 +903,13 @@
       let entry = { id, type };
 
       if (type === 'treadmill') {
-        const duration = Number(document.getElementById('f_duration').value);
-        const distance = Number(document.getElementById('f_distance').value);
-        const speed = Number(document.getElementById('f_speed').value);
-        const incline = Number(document.getElementById('f_incline').value) || 0;
-        const calInput = document.getElementById('f_calories').value;
-        // Estimación simple de calorías basada en distancia e inclinación
-        const estCal = Math.round(distance * (62 + incline * 4.5));
-        entry = { ...entry, mode: document.getElementById('f_mode').value, duration, distance, speed, incline, calories: calInput ? Number(calInput) : estCal };
+        entry = {
+          ...entry,
+          duration: Number(document.getElementById('f_duration').value),
+          distance: Number(document.getElementById('f_distance').value),
+          speed: Number(document.getElementById('f_speed').value),
+          calories: Number(document.getElementById('f_calories').value)
+        };
       } else if (type === 'strength') {
         entry = {
           ...entry,
@@ -794,6 +917,24 @@
           sets: Number(document.getElementById('f_sets').value),
           reps: Number(document.getElementById('f_reps').value),
           weight: Number(document.getElementById('f_weight').value)
+        };
+      } else if (type === 'pushups') {
+        const sets = Number(document.getElementById('f_sets').value);
+        const reps = Number(document.getElementById('f_reps').value);
+        entry = {
+          ...entry,
+          variant: document.getElementById('f_variant').value,
+          sets,
+          reps,
+          total: sets * reps
+        };
+      } else if (type === 'book') {
+        entry = {
+          ...entry,
+          title: document.getElementById('f_title').value.trim(),
+          pages: Number(document.getElementById('f_pages').value),
+          status: document.getElementById('f_status').value,
+          rating: Number(document.getElementById('f_rating').value)
         };
       } else if (type === 'game') {
         entry = {
@@ -837,8 +978,9 @@
     function renderStats() {
       const keys = Object.keys(appData.days).sort();
       let totalKm = 0, totalTreadmillMin = 0, totalKcal = 0;
-      let totalVolume = 0, gameMin = 0, moviesCount = 0, episodesCount = 0;
-      const counts = { treadmill: 0, strength: 0, game: 0, movie: 0, series: 0 };
+      let totalVolume = 0, totalPushups = 0, totalPages = 0;
+      let gameMin = 0, moviesCount = 0, episodesCount = 0;
+      const counts = { treadmill: 0, strength: 0, pushups: 0, book: 0, game: 0, movie: 0, series: 0 };
 
       const treadmillPoints = [];
       const strengthPoints = [];
@@ -864,6 +1006,11 @@
             const v = e.sets * e.reps * e.weight;
             totalVolume += v;
             dayVol += v;
+          } else if (e.type === 'pushups') {
+            hasWorkout = true;
+            totalPushups += (e.total || (e.sets * e.reps));
+          } else if (e.type === 'book') {
+            totalPages += (e.pages || 0);
           } else if (e.type === 'game') {
             gameMin += e.minutes;
           } else if (e.type === 'movie') {
@@ -885,13 +1032,13 @@
         }
       });
 
-      // Calcular racha actual de ejercicio
+      // Racha actual de ejercicio
       let streak = 0;
       const d = new Date();
       for (let i = 0; i < 365; i++) {
         const k = formatDateKey(d);
         const day = appData.days[k];
-        const trained = day && day.entries.some(e => e.type === 'treadmill' || e.type === 'strength');
+        const trained = day && day.entries.some(e => ['treadmill', 'strength', 'pushups'].includes(e.type));
         if (trained) streak++;
         else if (i > 0) break;
         d.setDate(d.getDate() - 1);
@@ -899,29 +1046,34 @@
 
       document.getElementById('kpiGrid').innerHTML = `
         <div class="kpi-card">
-          <div class="kpi-label">🏃 Total Caminadora</div>
+          <div class="kpi-label">🏃 Caminadora</div>
           <div class="kpi-value" style="color: var(--treadmill)">${totalKm.toFixed(1)} km</div>
-          <div class="kpi-sub">${totalTreadmillMin} min · ~${totalKcal.toLocaleString()} kcal</div>
+          <div class="kpi-sub">${totalTreadmillMin} min · ${totalKcal.toLocaleString()} kcal</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">🏋️ Volumen Levantado</div>
+          <div class="kpi-label">🏋️ Mancuernas</div>
           <div class="kpi-value" style="color: var(--strength)">${(totalVolume / 1000).toFixed(1)} t</div>
           <div class="kpi-sub">${totalVolume.toLocaleString()} kg totales</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">🔥 Racha de Entreno</div>
-          <div class="kpi-value">${streak} días</div>
-          <div class="kpi-sub">Caminadora o fuerza seguidos</div>
+          <div class="kpi-label">💪 Lagartijas</div>
+          <div class="kpi-value" style="color: var(--pushups)">${totalPushups.toLocaleString()}</div>
+          <div class="kpi-sub">${counts.pushups} sesiones · Racha: ${streak}d</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">🎮 Tiempo en Juegos</div>
+          <div class="kpi-label">📚 Libros</div>
+          <div class="kpi-value" style="color: var(--book)">${totalPages.toLocaleString()} pág</div>
+          <div class="kpi-sub">${counts.book} sesiones de lectura</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">🎮 Videojuegos</div>
           <div class="kpi-value" style="color: var(--game)">${(gameMin / 60).toFixed(1)} h</div>
-          <div class="kpi-sub">${counts.game} sesiones registradas</div>
+          <div class="kpi-sub">${counts.game} sesiones</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">🎬 Cine & Series</div>
           <div class="kpi-value" style="color: var(--series)">${moviesCount} / ${episodesCount}</div>
-          <div class="kpi-sub">${moviesCount} películas · ${episodesCount} episodios</div>
+          <div class="kpi-sub">${moviesCount} pelis · ${episodesCount} eps</div>
         </div>
       `;
 
@@ -948,7 +1100,7 @@
         if (day) {
           count = day.entries.filter(e => {
             if (filter === 'all') return true;
-            if (filter === 'workout') return e.type === 'treadmill' || e.type === 'strength';
+            if (filter === 'workout') return ['treadmill', 'strength', 'pushups'].includes(e.type);
             if (filter === 'media') return e.type === 'movie' || e.type === 'series';
             return e.type === filter;
           }).length;
@@ -986,7 +1138,7 @@
         type: 'bar',
         data: {
           labels: strengthPts.slice(-15).map(p => p.date),
-          datasets: [{ label: 'Volumen total (kg)', data: strengthPts.slice(-15).map(p => p.volume), backgroundColor: '#f78166', borderRadius: 5 }]
+          datasets: [{ label: 'Volumen mancuernas (kg)', data: strengthPts.slice(-15).map(p => p.volume), backgroundColor: '#f78166', borderRadius: 5 }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { x: { ticks: { color: textColor }, grid: { color: gridColor } }, y: { ticks: { color: textColor }, grid: { color: gridColor } } } }
       });
@@ -994,8 +1146,12 @@
       charts.category = new Chart(document.getElementById('categoryChart'), {
         type: 'doughnut',
         data: {
-          labels: ['Caminadora', 'Fuerza', 'Juegos', 'Películas', 'Series'],
-          datasets: [{ data: [counts.treadmill, counts.strength, counts.game, counts.movie, counts.series], backgroundColor: ['#2ea043', '#f78166', '#a371f7', '#d29922', '#39c5cf'], borderWidth: 0 }]
+          labels: ['Caminadora', 'Mancuernas', 'Lagartijas', 'Libros', 'Juegos', 'Películas', 'Series'],
+          datasets: [{
+            data: [counts.treadmill, counts.strength, counts.pushups, counts.book, counts.game, counts.movie, counts.series],
+            backgroundColor: ['#2ea043', '#f78166', '#f0883e', '#db61a2', '#a371f7', '#d29922', '#39c5cf'],
+            borderWidth: 0
+          }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: textColor } } } }
       });
@@ -1066,7 +1222,7 @@
         const json = await res.json();
         localStorage.setItem(GIST_KEY, json.id);
         document.getElementById('ghGistId').value = json.id;
-        setStatus(`Sincronizado con éxito. Gist ID: ${json.id} (guárdalo para usarlo en otro dispositivo).`, 'ok');
+        setStatus(`Sincronizado con éxito. Gist ID: ${json.id}`, 'ok');
       } catch (err) {
         setStatus(err.message, 'err');
       }
@@ -1125,25 +1281,20 @@
     function loadSampleData() {
       const today = new Date();
       const samples = [
-        { offset: 0, mood: 5, note: 'Excelente sesión de cardio y fuerza', entries: [
-          { id: 's1', type: 'treadmill', mode: 'Inclinación (12-3-30)', duration: 30, distance: 2.8, speed: 5.5, incline: 12, calories: 325 },
-          { id: 's2', type: 'strength', exercise: 'Press Banca', sets: 4, reps: 10, weight: 65 },
-          { id: 's3', type: 'series', title: 'Severance', episode: 'T2E03', episodesCount: 1, rating: 5 }
+        { offset: 0, mood: 5, note: 'Buen ritmo en la caminadora y terminé 30 páginas antes de dormir.', entries: [
+          { id: 's1', type: 'treadmill', duration: 35, distance: 4.2, speed: 7.2, calories: 310 },
+          { id: 's2', type: 'strength', exercise: 'Curl de Bíceps', sets: 4, reps: 12, weight: 10 },
+          { id: 's3', type: 'pushups', variant: 'Normales', sets: 3, reps: 20, total: 60 },
+          { id: 's4', type: 'book', title: 'Hábitos Atómicos', pages: 30, status: 'Leyendo', rating: 5 }
         ]},
-        { offset: 1, mood: 4, note: 'Día de trote suave', entries: [
-          { id: 's4', type: 'treadmill', mode: 'Trote continuo', duration: 40, distance: 5.2, speed: 7.8, incline: 1.5, calories: 358 },
-          { id: 's5', type: 'game', title: 'Elden Ring', minutes: 120, platform: 'PC', status: 'Jugando' }
+        { offset: 1, mood: 4, note: 'Día más tranquilo, algo de cardio y gaming.', entries: [
+          { id: 's5', type: 'treadmill', duration: 40, distance: 5.0, speed: 7.5, calories: 360 },
+          { id: 's6', type: 'game', title: 'Elden Ring', minutes: 90, platform: 'PC', status: 'Jugando' }
         ]},
-        { offset: 2, mood: 3, note: 'Descanso activo', entries: [
-          { id: 's6', type: 'movie', title: 'Dune: Parte Dos', minutes: 166, rating: 5 }
-        ]},
-        { offset: 3, mood: 5, note: 'Pierna pesada + intervalos', entries: [
-          { id: 's7', type: 'treadmill', mode: 'Intervalos HIIT', duration: 25, distance: 3.6, speed: 8.6, incline: 3, calories: 272 },
-          { id: 's8', type: 'strength', exercise: 'Sentadilla', sets: 4, reps: 8, weight: 90 }
-        ]},
-        { offset: 5, mood: 4, note: '', entries: [
-          { id: 's9', type: 'treadmill', mode: 'Caminata rápida', duration: 45, distance: 4.5, speed: 6.0, incline: 4, calories: 360 },
-          { id: 's10', type: 'game', title: 'Hollow Knight', minutes: 75, platform: 'Switch', status: 'Completado' }
+        { offset: 2, mood: 4, note: 'Descanso de cardio, hice tren superior con mancuernas.', entries: [
+          { id: 's7', type: 'strength', exercise: 'Press de Pecho', sets: 4, reps: 10, weight: 15 },
+          { id: 's8', type: 'pushups', variant: 'Diamante', sets: 3, reps: 12, total: 36 },
+          { id: 's9', type: 'movie', title: 'Interstellar', minutes: 169, rating: 5 }
         ]}
       ];
 
@@ -1153,7 +1304,7 @@
         appData.days[formatDateKey(d)] = { mood: s.mood, note: s.note, entries: s.entries };
       });
       saveData();
-      alert('Datos de ejemplo cargados. Revisa el Calendario y la pestaña Estadísticas.');
+      alert('Datos de ejemplo cargados.');
     }
 
     function clearAllData() {
@@ -1161,6 +1312,11 @@
       appData = { days: {}, updatedAt: new Date().toISOString() };
       saveData();
     }
+
+    // Cerrar modal con tecla Escape
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDayModal();
+    });
 
     // ===================== INICIALIZACIÓN =====================
     renderDynamicFields();
