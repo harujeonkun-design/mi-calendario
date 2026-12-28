@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChronoLog OS — Calendario & Analíticas</title>
+  <meta name="theme-color" content="#0d1117" />
+  <title>Bitácora Diaria</title>
+  <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -38,35 +40,36 @@
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      padding: 12px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 50;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.15rem; }
     .brand span { color: var(--accent); }
-    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
     .tab-btn {
       background: transparent;
       color: var(--muted);
       border: 1px solid transparent;
-      padding: 7px 14px;
+      padding: 7px 12px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       transition: 0.2s;
     }
     .tab-btn:hover { color: var(--text); background: var(--surface-2); }
     .tab-btn.active { color: var(--text); background: var(--surface-2); border-color: var(--border); }
 
+    .header-actions { display: flex; align-items: center; gap: 8px; }
     .sync-badge {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       padding: 5px 10px;
       border-radius: 20px;
       background: var(--surface-2);
@@ -75,9 +78,11 @@
       cursor: pointer;
     }
     .sync-badge.connected { border-color: var(--treadmill); color: #3fb950; }
+    .sync-badge.syncing { border-color: var(--accent); color: var(--accent); }
+    .sync-badge.error { border-color: var(--danger); color: var(--danger); }
 
     /* Main Container */
-    main { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    main { max-width: 1280px; margin: 0 auto; padding: 20px; }
     .view { display: none; }
     .view.active { display: block; }
 
@@ -90,7 +95,7 @@
       border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       transition: opacity 0.2s;
     }
     .btn:hover { opacity: 0.9; }
@@ -148,13 +153,12 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      min-height: 88px;
+      min-height: 86px;
       padding: 6px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      position: relative;
       transition: border-color 0.15s;
     }
     .cal-day:hover { border-color: var(--accent); }
@@ -184,13 +188,7 @@
     .legend span { display: flex; align-items: center; gap: 5px; }
 
     /* Day Inspector Panel */
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .panel-date { font-size: 1.05rem; font-weight: 700; color: var(--accent); text-transform: capitalize; }
     .mood-picker { display: flex; gap: 6px; margin-bottom: 12px; }
     .mood-btn {
@@ -208,7 +206,17 @@
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .form-full { grid-column: 1 / -1; }
 
-    .entries-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+    .routine-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .entries-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
     .entry-item {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -232,7 +240,29 @@
     .del-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; }
     .del-btn:hover { color: var(--danger); }
 
-    /* Modal de Día Expandido */
+    /* Biblioteca & Rutinas View */
+    .lib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .lib-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    /* Modal */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -264,7 +294,7 @@
       padding-bottom: 12px;
       margin-bottom: 16px;
     }
-    .modal-title { font-size: 1.35rem; font-weight: 700; color: var(--accent); text-transform: capitalize; }
+    .modal-title { font-size: 1.3rem; font-weight: 700; color: var(--accent); text-transform: capitalize; }
     .modal-close {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -277,22 +307,35 @@
     }
     .modal-close:hover { border-color: var(--danger); color: var(--danger); }
     .modal-section { margin-bottom: 18px; }
-    .modal-section h4 { font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .modal-section h4 { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
 
-    /* Stats View */
+    /* Stats, Goals & PRs */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
     .kpi-label { font-size: 0.8rem; color: var(--muted); }
-    .kpi-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
     .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; margin-top: 20px; }
-    .chart-box { position: relative; height: 270px; margin-top: 10px; }
+    .goals-pr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+    @media (max-width: 820px) { .goals-pr-grid { grid-template-columns: 1fr; } }
+
+    .goal-row { margin-bottom: 12px; }
+    .goal-top { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .progress-track { height: 9px; background: var(--bg); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; border-radius: 10px; transition: width 0.4s; }
+
+    .pr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pr-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .pr-title { font-size: 0.75rem; color: var(--muted); }
+    .pr-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; color: #e3b341; }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-top: 20px; }
+    .chart-box { position: relative; height: 260px; margin-top: 10px; }
 
     /* Heatmap */
     .heatmap-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
@@ -303,6 +346,18 @@
     .hm-l2 { background: #006d32; border-color: #006d32; }
     .hm-l3 { background: #26a641; border-color: #26a641; }
     .hm-l4 { background: #39d353; border-color: #39d353; }
+
+    /* Search results */
+    .search-result {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .search-result:hover { border-color: var(--accent); }
 
     /* Sync View */
     .sync-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
@@ -322,14 +377,18 @@
 </head>
 <body>
   <header>
-    <div class="brand">📅 ChronoLog <span>OS</span></div>
+    <div class="brand">📅 Bitácora <span>Diaria</span></div>
     <nav>
       <button class="tab-btn active" onclick="switchView('calendar', this)">Calendario</button>
+      <button class="tab-btn" onclick="switchView('library', this)">Biblioteca & Rutinas</button>
       <button class="tab-btn" onclick="switchView('stats', this)">Estadísticas</button>
       <button class="tab-btn" onclick="switchView('sync', this)">Token & Nube</button>
     </nav>
-    <div id="syncBadge" class="sync-badge" onclick="switchView('sync', document.querySelectorAll('.tab-btn')[2])">
-      ☁️ Solo Local
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" onclick="openSearchModal()">🔍 Buscar</button>
+      <div id="syncBadge" class="sync-badge" onclick="switchView('sync', document.querySelectorAll('.tab-btn')[3])">
+        ☁️ Solo Local
+      </div>
     </div>
   </header>
 
@@ -356,14 +415,14 @@
             <span><i class="dot treadmill"></i> Caminadora</span>
             <span><i class="dot strength"></i> Mancuernas</span>
             <span><i class="dot pushups"></i> Lagartijas</span>
+            <span><i class="dot book"></i> Lectura</span>
             <span><i class="dot game"></i> Juegos</span>
             <span><i class="dot movie"></i> Películas</span>
             <span><i class="dot series"></i> Series</span>
-            <span><i class="dot book"></i> Libros</span>
             <span>📝 Nota</span>
           </div>
           <div style="font-size: 0.75rem; color: var(--muted); margin-top: 8px;">
-            💡 Tip: Haz doble clic en cualquier día (o usa el botón <strong>⤢ Expandir</strong>) para verlo en pantalla amplia.
+            💡 Haz doble clic en cualquier día (o presiona <strong>⤢ Expandir</strong>) para abrir la vista completa.
           </div>
         </div>
 
@@ -383,9 +442,16 @@
             <button class="mood-btn" data-mood="5" onclick="setMood(5)">🔥</button>
           </div>
 
-          <div style="margin-bottom: 14px;">
+          <div style="margin-bottom: 12px;">
             <label>📝 Notas del día</label>
-            <textarea id="dayNote" placeholder="Escribe tus pensamientos, resumen del día, metas..." oninput="saveDayNote(this.value)"></textarea>
+            <textarea id="dayNote" placeholder="Escribe tus pensamientos, resumen del día..." oninput="saveDayNote(this.value)"></textarea>
+          </div>
+
+          <!-- BARRA DE RUTINAS RÁPIDAS -->
+          <div class="routine-bar">
+            <select id="routineSelect" style="flex: 1;"></select>
+            <button class="btn btn-secondary btn-sm" onclick="applyRoutine()" title="Cargar ejercicios de esta rutina">⚡ Aplicar</button>
+            <button class="btn btn-secondary btn-sm" onclick="saveDayAsRoutine()" title="Guardar mancuernas y lagartijas de hoy como rutina">💾 Guardar</button>
           </div>
 
           <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
@@ -395,7 +461,7 @@
             <option value="treadmill">🏃 Caminadora</option>
             <option value="strength">🏋️ Fuerza (Mancuernas)</option>
             <option value="pushups">💪 Lagartijas</option>
-            <option value="book">📚 Libro</option>
+            <option value="book">📚 Lectura (Libro / Novela Ligera / Manga)</option>
             <option value="game">🎮 Videojuego</option>
             <option value="movie">🎬 Película</option>
             <option value="series">📺 Serie</option>
@@ -411,9 +477,67 @@
       </div>
     </section>
 
-    <!-- VISTA 2: ESTADÍSTICAS -->
+    <!-- VISTA 2: BIBLIOTECA EN PROGRESO Y RUTINAS -->
+    <section id="view-library" class="view">
+      <div class="lib-grid">
+        <div class="card">
+          <h3 style="margin-bottom: 10px;">📖 Biblioteca "En Progreso"</h3>
+          <p style="font-size: 0.83rem; color: var(--muted); margin-bottom: 14px;">
+            Guarda aquí las novelas ligeras, libros, series o juegos que estás siguiendo para registrar avances en 1 clic sin reescribir el título.
+          </p>
+
+          <form onsubmit="addLibraryItem(event)" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px;">
+            <div>
+              <label>Tipo</label>
+              <select id="libType">
+                <option value="book">📚 Novela Ligera / Libro</option>
+                <option value="series">📺 Serie</option>
+                <option value="game">🎮 Videojuego</option>
+              </select>
+            </div>
+            <div>
+              <label>Formato / Plataforma</label>
+              <input id="libSub" type="text" placeholder="Ej. Novela Ligera / PC" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label>Título</label>
+              <input id="libTitle" type="text" required placeholder="Ej. Mushoku Tensei, Elden Ring..." />
+            </div>
+            <button type="submit" class="btn" style="grid-column: 1 / -1;">+ Agregar a En Progreso</button>
+          </form>
+
+          <div id="libraryList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 10px;">⚡ Rutinas Prearmadas</h3>
+          <p style="font-size: 0.83rem; color: var(--muted); margin-bottom: 14px;">
+            Para crear una rutina, registra tus ejercicios de <strong>mancuernas y/o lagartijas</strong> en cualquier día del calendario y presiona <strong>💾 Guardar</strong> en la barra de rutinas.
+          </p>
+          <div id="routinesList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: ESTADÍSTICAS -->
     <section id="view-stats" class="view">
       <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- METAS MENSUALES Y RÉCORDS PERSONALES -->
+      <div class="goals-pr-grid">
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <strong>🎯 Metas del Mes Actual</strong>
+            <button class="btn btn-secondary btn-sm" onclick="editGoals()">✏️ Editar Metas</button>
+          </div>
+          <div id="goalsContainer"></div>
+        </div>
+
+        <div class="card">
+          <strong style="display: block; margin-bottom: 12px;">🏆 Récords Personales (PR)</strong>
+          <div class="pr-grid" id="prGrid"></div>
+        </div>
+      </div>
 
       <div class="card">
         <div class="heatmap-header">
@@ -427,7 +551,7 @@
             <option value="treadmill">Solo Caminadora</option>
             <option value="strength">Solo Mancuernas</option>
             <option value="pushups">Solo Lagartijas</option>
-            <option value="book">Solo Libros</option>
+            <option value="book">Solo Lectura</option>
             <option value="game">Solo Videojuegos</option>
             <option value="media">Películas y Series</option>
           </select>
@@ -457,27 +581,32 @@
       </div>
     </section>
 
-    <!-- VISTA 3: TOKEN & SINCRONIZACIÓN -->
+    <!-- VISTA 4: TOKEN & SINCRONIZACIÓN -->
     <section id="view-sync" class="view">
       <div class="sync-grid">
         <div class="card">
           <h3 style="margin-bottom: 8px;">🔐 Sincronización con GitHub Token (Gist Secreto)</h3>
           <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 14px;">
-            Tu token se guarda <strong>únicamente en este navegador</strong>. Al sincronizar, se crea o actualiza un Gist privado en tu cuenta de GitHub con tu historial en JSON.
+            Tu token se guarda <strong>únicamente en este navegador</strong>. Al sincronizar, se actualiza tu Gist privado en GitHub.
           </p>
 
           <div style="margin-bottom: 10px;">
             <label>GitHub Personal Access Token (permiso: gist)</label>
             <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
           </div>
-          <div style="margin-bottom: 14px;">
+          <div style="margin-bottom: 12px;">
             <label>Gist ID (déjalo vacío la primera vez para crear uno nuevo)</label>
             <input type="text" id="ghGistId" placeholder="Se generará automáticamente al subir..." />
           </div>
 
+          <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px; cursor: pointer; color: var(--text);">
+            <input type="checkbox" id="autoSyncToggle" style="width: auto;" onchange="saveSyncConfig()" />
+            Activar sincronización automática al guardar cambios (cada 3 seg)
+          </label>
+
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button class="btn" onclick="saveSyncConfig()">Guardar Config</button>
-            <button class="btn btn-secondary" onclick="pushToGist()">⬆️ Subir a GitHub</button>
+            <button class="btn btn-secondary" onclick="pushToGist(false)">⬆️ Subir a GitHub</button>
             <button class="btn btn-secondary" onclick="pullFromGist()">⬇️ Descargar de GitHub</button>
           </div>
 
@@ -487,7 +616,7 @@
         <div class="card">
           <h3 style="margin-bottom: 8px;">💾 Respaldo Local y Datos de Prueba</h3>
           <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 14px;">
-            Exporta tu base de datos en cualquier momento o carga datos de ejemplo para probar las gráficas de inmediato.
+            Exporta tu base de datos en cualquier momento o carga datos de ejemplo para probar las gráficas.
           </p>
           <div style="display: flex; flex-direction: column; gap: 10px;">
             <button class="btn btn-secondary" onclick="exportJSON()">📥 Descargar Backup (.json)</button>
@@ -534,11 +663,25 @@
     </div>
   </div>
 
+  <!-- MODAL: BUSCADOR GLOBAL -->
+  <div id="searchModal" class="modal-overlay" onclick="if(event.target === this) closeSearchModal()">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div class="modal-title">🔍 Buscador Global</div>
+        <button class="modal-close" onclick="closeSearchModal()">✕</button>
+      </div>
+      <input type="text" id="globalSearchInput" placeholder="Busca un libro, novela ligera, juego, ejercicio o palabra de tus notas..." oninput="runGlobalSearch()" />
+      <div id="searchSummary" style="font-size: 0.82rem; color: var(--muted); margin: 10px 0;"></div>
+      <div id="searchResults" style="max-height: 420px; overflow-y: auto;"></div>
+    </div>
+  </div>
+
   <script>
     // ===================== ESTADO Y ALMACENAMIENTO =====================
-    const STORAGE_KEY = 'chronolog_os_data_v1';
+    const STORAGE_KEY = 'chronolog_os_data_v1'; // Compatible con tus datos anteriores
     const TOKEN_KEY = 'chronolog_gh_token';
     const GIST_KEY = 'chronolog_gh_gist_id';
+    const AUTOSYNC_KEY = 'chronolog_auto_sync';
 
     let appData = loadData();
     let currentDate = new Date();
@@ -546,23 +689,47 @@
     let viewMonth = currentDate.getMonth();
     let selectedDateKey = formatDateKey(currentDate);
     let charts = {};
+    let autoSyncTimer = null;
 
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.days) parsed.days = {};
+          if (!parsed.library) parsed.library = [];
+          if (!parsed.routines) parsed.routines = [];
+          if (!parsed.goals) parsed.goals = { km: 50, pushups: 500, pages: 300 };
+          return parsed;
+        }
       } catch (e) {}
-      return { days: {}, updatedAt: new Date().toISOString() };
+      return {
+        days: {},
+        library: [],
+        routines: [],
+        goals: { km: 50, pushups: 500, pages: 300 },
+        updatedAt: new Date().toISOString()
+      };
     }
 
-    function saveData() {
+    function saveData(triggerSync = true) {
       appData.updatedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       renderCalendar();
       renderDayPanel();
-      if (document.getElementById('dayModal').classList.contains('open')) {
-        renderDayModal();
-      }
+      if (document.getElementById('dayModal').classList.contains('open')) renderDayModal();
+      if (triggerSync) scheduleAutoSync();
+    }
+
+    function scheduleAutoSync() {
+      const autoEnabled = localStorage.getItem(AUTOSYNC_KEY) !== 'false';
+      const token = localStorage.getItem(TOKEN_KEY);
+      const gistId = localStorage.getItem(GIST_KEY);
+      if (!autoEnabled || !token || !gistId) return;
+
+      clearTimeout(autoSyncTimer);
+      setBadge('syncing', '☁️ Guardando...');
+      autoSyncTimer = setTimeout(() => pushToGist(true), 3000);
     }
 
     function formatDateKey(d) {
@@ -573,9 +740,7 @@
     }
 
     function getDayObj(key) {
-      if (!appData.days[key]) {
-        appData.days[key] = { mood: null, note: '', entries: [] };
-      }
+      if (!appData.days[key]) appData.days[key] = { mood: null, note: '', entries: [] };
       return appData.days[key];
     }
 
@@ -586,6 +751,7 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
 
+      if (viewName === 'library') renderLibraryAndRoutines();
       if (viewName === 'stats') renderStats();
       if (viewName === 'sync') loadSyncInputs();
     }
@@ -650,17 +816,8 @@
           </div>
           <div class="day-dots">${dotsHtml}</div>
         `;
-        cell.onclick = () => {
-          selectedDateKey = key;
-          renderCalendar();
-          renderDayPanel();
-        };
-        cell.ondblclick = () => {
-          selectedDateKey = key;
-          renderCalendar();
-          renderDayPanel();
-          openDayModal();
-        };
+        cell.onclick = () => { selectedDateKey = key; renderCalendar(); renderDayPanel(); };
+        cell.ondblclick = () => { selectedDateKey = key; renderCalendar(); renderDayPanel(); openDayModal(); };
         grid.appendChild(cell);
       }
     }
@@ -668,8 +825,7 @@
     // ===================== PANEL Y MODAL DEL DÍA =====================
     function getFormattedSelectedDate() {
       const [y, m, d] = selectedDateKey.split('-').map(Number);
-      const dateObj = new Date(y, m - 1, d);
-      return dateObj.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      return new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
 
     function renderEntriesInto(containerEl, entries) {
@@ -692,6 +848,15 @@
       });
     }
 
+    function renderRoutineSelect() {
+      const sel = document.getElementById('routineSelect');
+      if (appData.routines.length === 0) {
+        sel.innerHTML = '<option value="">Sin rutinas guardadas</option>';
+        return;
+      }
+      sel.innerHTML = appData.routines.map(r => `<option value="${r.id}">⚡ ${r.name} (${r.exercises.length} ej.)</option>`).join('');
+    }
+
     function renderDayPanel() {
       document.getElementById('selectedDateLabel').textContent = getFormattedSelectedDate();
       const dayData = appData.days[selectedDateKey] || { mood: null, note: '', entries: [] };
@@ -702,28 +867,21 @@
       const noteEl = document.getElementById('dayNote');
       if (document.activeElement !== noteEl) noteEl.value = dayData.note || '';
 
+      renderRoutineSelect();
       renderEntriesInto(document.getElementById('entriesList'), dayData.entries);
     }
 
-    function openDayModal() {
-      document.getElementById('dayModal').classList.add('open');
-      renderDayModal();
-    }
-
-    function closeDayModal() {
-      document.getElementById('dayModal').classList.remove('open');
-    }
+    function openDayModal() { document.getElementById('dayModal').classList.add('open'); renderDayModal(); }
+    function closeDayModal() { document.getElementById('dayModal').classList.remove('open'); }
 
     function renderDayModal() {
       document.getElementById('modalDateLabel').textContent = getFormattedSelectedDate();
       const dayData = appData.days[selectedDateKey] || { mood: null, note: '', entries: [] };
-
       document.querySelectorAll('#modalMoodPicker .mood-btn').forEach(btn => {
         btn.classList.toggle('active', Number(btn.dataset.mood) === dayData.mood);
       });
       const modalNote = document.getElementById('modalDayNote');
       if (document.activeElement !== modalNote) modalNote.value = dayData.note || '';
-
       renderEntriesInto(document.getElementById('modalEntriesList'), dayData.entries);
     }
 
@@ -731,7 +889,7 @@
       if (e.type === 'treadmill') return `🏃 Caminadora`;
       if (e.type === 'strength') return `🏋️ ${e.exercise} (Mancuernas)`;
       if (e.type === 'pushups') return `💪 Lagartijas — ${e.variant || 'Normales'}`;
-      if (e.type === 'book') return `📚 ${e.title}`;
+      if (e.type === 'book') return `📚 ${e.title}${e.volume ? ` (${e.volume})` : ''}`;
       if (e.type === 'game') return `🎮 ${e.title}`;
       if (e.type === 'movie') return `🎬 ${e.title}`;
       if (e.type === 'series') return `📺 ${e.title}`;
@@ -739,9 +897,7 @@
     }
 
     function formatEntryMeta(e) {
-      if (e.type === 'treadmill') {
-        return `${e.duration} min · ${e.distance} km · ${e.speed} km/h · ${e.calories} kcal`;
-      }
+      if (e.type === 'treadmill') return `${e.duration} min · ${e.distance} km · ${e.speed} km/h · ${e.calories} kcal`;
       if (e.type === 'strength') {
         const vol = (e.sets * e.reps * e.weight).toFixed(0);
         return `${e.sets} series × ${e.reps} reps @ ${e.weight} kg c/mancuerna (Vol: ${vol} kg)`;
@@ -751,17 +907,12 @@
         return `${e.sets} series × ${e.reps} reps = ${total} lagartijas totales`;
       }
       if (e.type === 'book') {
-        return `${e.pages} páginas · ${e.status || 'Leyendo'} · ${'⭐'.repeat(e.rating || 4)}`;
+        const fmt = e.format ? `${e.format} · ` : '';
+        return `${fmt}${e.pages} pág. · ${e.status || 'Leyendo'} · ${'⭐'.repeat(e.rating || 4)}`;
       }
-      if (e.type === 'game') {
-        return `${e.minutes} min · ${e.platform || 'PC'} · ${e.status || 'Jugando'}`;
-      }
-      if (e.type === 'movie') {
-        return `${e.minutes} min · ${'⭐'.repeat(e.rating || 3)}`;
-      }
-      if (e.type === 'series') {
-        return `${e.episode || ''} (${e.episodesCount || 1} ep.) · ${'⭐'.repeat(e.rating || 3)}`;
-      }
+      if (e.type === 'game') return `${e.minutes} min · ${e.platform || 'PC'} · ${e.status || 'Jugando'}`;
+      if (e.type === 'movie') return `${e.minutes} min · ${'⭐'.repeat(e.rating || 3)}`;
+      if (e.type === 'series') return `${e.episode || ''} (${e.episodesCount || 1} ep.) · ${'⭐'.repeat(e.rating || 3)}`;
       return '';
     }
 
@@ -776,15 +927,15 @@
       day.note = val;
       appData.updatedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      // Sincronizar ambos textareas y el ícono 📝 en el calendario
       const side = document.getElementById('dayNote');
       const modal = document.getElementById('modalDayNote');
       if (side && side.value !== val) side.value = val;
       if (modal && modal.value !== val) modal.value = val;
       renderCalendar();
+      scheduleAutoSync();
     }
 
-    function renderDynamicFields() {
+    function renderDynamicFields(prefill = null) {
       const type = document.getElementById('entryType').value;
       const box = document.getElementById('dynamicFields');
 
@@ -827,8 +978,18 @@
         `;
       } else if (type === 'book') {
         box.innerHTML = `
-          <div class="form-full"><label>Título del libro</label><input id="f_title" type="text" required placeholder="Ej. Hábitos Atómicos"></div>
-          <div><label>Páginas leídas</label><input id="f_pages" type="number" min="1" required placeholder="25"></div>
+          <div>
+            <label>Formato</label>
+            <select id="f_format">
+              <option value="Novela Ligera">Novela Ligera</option>
+              <option value="Libro">Libro</option>
+              <option value="Manga / Cómic">Manga / Cómic</option>
+              <option value="Web Novel">Web Novel</option>
+            </select>
+          </div>
+          <div><label>Volumen / Cap.</label><input id="f_volume" type="text" placeholder="Ej. Vol. 5"></div>
+          <div class="form-full"><label>Título</label><input id="f_title" type="text" required placeholder="Ej. Re:Zero, Hábitos Atómicos..."></div>
+          <div><label>Páginas leídas</label><input id="f_pages" type="number" min="1" required placeholder="35"></div>
           <div>
             <label>Estado</label>
             <select id="f_status">
@@ -893,6 +1054,17 @@
           </div>
         `;
       }
+
+      if (prefill) {
+        if (prefill.title && document.getElementById('f_title')) document.getElementById('f_title').value = prefill.title;
+        if (prefill.sub && document.getElementById('f_platform')) document.getElementById('f_platform').value = prefill.sub;
+        if (prefill.sub && document.getElementById('f_format')) {
+          const sel = document.getElementById('f_format');
+          for (let opt of sel.options) {
+            if (opt.value.toLowerCase().includes(prefill.sub.toLowerCase())) sel.value = opt.value;
+          }
+        }
+      }
     }
 
     function addEntry(ev) {
@@ -921,16 +1093,12 @@
       } else if (type === 'pushups') {
         const sets = Number(document.getElementById('f_sets').value);
         const reps = Number(document.getElementById('f_reps').value);
-        entry = {
-          ...entry,
-          variant: document.getElementById('f_variant').value,
-          sets,
-          reps,
-          total: sets * reps
-        };
+        entry = { ...entry, variant: document.getElementById('f_variant').value, sets, reps, total: sets * reps };
       } else if (type === 'book') {
         entry = {
           ...entry,
+          format: document.getElementById('f_format').value,
+          volume: document.getElementById('f_volume').value.trim(),
           title: document.getElementById('f_title').value.trim(),
           pages: Number(document.getElementById('f_pages').value),
           status: document.getElementById('f_status').value,
@@ -974,22 +1142,212 @@
       saveData();
     }
 
-    // ===================== ESTADÍSTICAS =====================
+    // ===================== BIBLIOTECA & RUTINAS =====================
+    function addLibraryItem(ev) {
+      ev.preventDefault();
+      const item = {
+        id: 'lib_' + Date.now().toString(36),
+        type: document.getElementById('libType').value,
+        title: document.getElementById('libTitle').value.trim(),
+        sub: document.getElementById('libSub').value.trim()
+      };
+      appData.library.push(item);
+      document.getElementById('libTitle').value = '';
+      document.getElementById('libSub').value = '';
+      saveData();
+      renderLibraryAndRoutines();
+    }
+
+    function deleteLibraryItem(id) {
+      appData.library = appData.library.filter(i => i.id !== id);
+      saveData();
+      renderLibraryAndRoutines();
+    }
+
+    function quickLogFromLibrary(id) {
+      const item = appData.library.find(i => i.id === id);
+      if (!item) return;
+      switchView('calendar', document.querySelectorAll('.tab-btn')[0]);
+      document.getElementById('entryType').value = item.type;
+      renderDynamicFields(item);
+      document.getElementById('entryForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function saveDayAsRoutine() {
+      const day = appData.days[selectedDateKey];
+      const workouts = day ? day.entries.filter(e => e.type === 'strength' || e.type === 'pushups') : [];
+      if (workouts.length === 0) {
+        alert('Primero agrega ejercicios de mancuernas o lagartijas en este día para guardarlos como rutina.');
+        return;
+      }
+      const name = prompt('Nombre de la rutina (ej. Tren Superior, Brazos + Pecho):');
+      if (!name || !name.trim()) return;
+      appData.routines.push({
+        id: 'rt_' + Date.now().toString(36),
+        name: name.trim(),
+        exercises: workouts.map(({ id, ...rest }) => rest)
+      });
+      saveData();
+      alert(`Rutina "${name.trim()}" guardada con ${workouts.length} ejercicios.`);
+    }
+
+    function applyRoutine() {
+      const id = document.getElementById('routineSelect').value;
+      const routine = appData.routines.find(r => r.id === id);
+      if (!routine) return;
+      const day = getDayObj(selectedDateKey);
+      routine.exercises.forEach(ex => {
+        day.entries.push({ ...ex, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
+      });
+      saveData();
+    }
+
+    function deleteRoutine(id) {
+      appData.routines = appData.routines.filter(r => r.id !== id);
+      saveData();
+      renderLibraryAndRoutines();
+    }
+
+    function renderLibraryAndRoutines() {
+      const libBox = document.getElementById('libraryList');
+      if (appData.library.length === 0) {
+        libBox.innerHTML = '<div style="color: var(--muted); font-size: 0.85rem;">Aún no tienes títulos en progreso.</div>';
+      } else {
+        const icons = { book: '📚', series: '📺', game: '🎮' };
+        libBox.innerHTML = appData.library.map(item => `
+          <div class="lib-item">
+            <div>
+              <div style="font-weight: 600;">${icons[item.type] || ''} ${item.title}</div>
+              ${item.sub ? `<span class="badge">${item.sub}</span>` : ''}
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-sm" onclick="quickLogFromLibrary('${item.id}')">+ Registrar hoy</button>
+              <button class="del-btn" onclick="deleteLibraryItem('${item.id}')">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const rtBox = document.getElementById('routinesList');
+      if (appData.routines.length === 0) {
+        rtBox.innerHTML = '<div style="color: var(--muted); font-size: 0.85rem;">Aún no has guardado ninguna rutina.</div>';
+      } else {
+        rtBox.innerHTML = appData.routines.map(r => `
+          <div class="lib-item">
+            <div>
+              <div style="font-weight: 600;">⚡ ${r.name}</div>
+              <div style="font-size: 0.78rem; color: var(--muted);">
+                ${r.exercises.map(e => e.type === 'strength' ? e.exercise : `Lagartijas (${e.variant})`).join(', ')}
+              </div>
+            </div>
+            <button class="del-btn" onclick="deleteRoutine('${r.id}')">✕</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ===================== BUSCADOR GLOBAL =====================
+    function openSearchModal() {
+      document.getElementById('searchModal').classList.add('open');
+      const input = document.getElementById('globalSearchInput');
+      input.focus();
+      runGlobalSearch();
+    }
+    function closeSearchModal() { document.getElementById('searchModal').classList.remove('open'); }
+
+    function runGlobalSearch() {
+      const q = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+      const resBox = document.getElementById('searchResults');
+      const sumBox = document.getElementById('searchSummary');
+      if (!q) {
+        sumBox.textContent = 'Escribe algo para buscar en todo tu historial.';
+        resBox.innerHTML = '';
+        return;
+      }
+
+      const matches = [];
+      let totalPages = 0, totalMin = 0;
+
+      Object.keys(appData.days).sort().reverse().forEach(dateKey => {
+        const day = appData.days[dateKey];
+        if (day.note && day.note.toLowerCase().includes(q)) {
+          matches.push({ dateKey, title: '📝 Nota del día', detail: day.note });
+        }
+        day.entries.forEach(e => {
+          const text = `${formatEntryTitle(e)} ${formatEntryMeta(e)}`.toLowerCase();
+          if (text.includes(q)) {
+            if (e.pages) totalPages += e.pages;
+            if (e.minutes) totalMin += e.minutes;
+            if (e.duration) totalMin += e.duration;
+            matches.push({ dateKey, title: formatEntryTitle(e), detail: formatEntryMeta(e) });
+          }
+        });
+      });
+
+      let extra = '';
+      if (totalPages > 0) extra += ` · ${totalPages} páginas acumuladas`;
+      if (totalMin > 0) extra += ` · ${(totalMin / 60).toFixed(1)} horas acumuladas`;
+      sumBox.textContent = `${matches.length} coincidencia(s) encontrada(s)${extra}`;
+
+      resBox.innerHTML = matches.map(m => `
+        <div class="search-result" onclick="jumpToDate('${m.dateKey}')">
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:600;">
+            <span>${m.title}</span>
+            <span style="color: var(--accent);">${m.dateKey}</span>
+          </div>
+          <div style="font-size:0.8rem; color: var(--muted); margin-top:3px;">${m.detail}</div>
+        </div>
+      `).join('');
+    }
+
+    function jumpToDate(dateKey) {
+      closeSearchModal();
+      const [y, m] = dateKey.split('-').map(Number);
+      viewYear = y;
+      viewMonth = m - 1;
+      selectedDateKey = dateKey;
+      switchView('calendar', document.querySelectorAll('.tab-btn')[0]);
+      renderCalendar();
+      renderDayPanel();
+    }
+
+    // ===================== ESTADÍSTICAS, METAS Y PRs =====================
+    function editGoals() {
+      const km = prompt('Meta mensual de Caminadora (km):', appData.goals.km);
+      if (km === null) return;
+      const pushups = prompt('Meta mensual de Lagartijas (totales):', appData.goals.pushups);
+      if (pushups === null) return;
+      const pages = prompt('Meta mensual de Lectura (páginas):', appData.goals.pages);
+      if (pages === null) return;
+      appData.goals = {
+        km: Math.max(1, Number(km) || 50),
+        pushups: Math.max(1, Number(pushups) || 500),
+        pages: Math.max(1, Number(pages) || 300)
+      };
+      saveData();
+      renderStats();
+    }
+
     function renderStats() {
       const keys = Object.keys(appData.days).sort();
+      const nowPrefix = formatDateKey(new Date()).slice(0, 7); // YYYY-MM
+
       let totalKm = 0, totalTreadmillMin = 0, totalKcal = 0;
       let totalVolume = 0, totalPushups = 0, totalPages = 0;
       let gameMin = 0, moviesCount = 0, episodesCount = 0;
-      const counts = { treadmill: 0, strength: 0, pushups: 0, book: 0, game: 0, movie: 0, series: 0 };
+      let monthKm = 0, monthPushups = 0, monthPages = 0;
+      let prMaxKm = 0, prMaxSpeed = 0, prMaxPushupsDay = 0, prMaxDumbbell = 0;
 
+      const counts = { treadmill: 0, strength: 0, pushups: 0, book: 0, game: 0, movie: 0, series: 0 };
       const treadmillPoints = [];
       const strengthPoints = [];
       let moodWorkout = [], moodRest = [];
 
       keys.forEach(k => {
         const day = appData.days[k];
+        const isThisMonth = k.startsWith(nowPrefix);
         let dayKm = 0, daySpeedSum = 0, dayTreadCount = 0;
-        let dayVol = 0, hasWorkout = false;
+        let dayVol = 0, dayPushups = 0, hasWorkout = false;
 
         day.entries.forEach(e => {
           counts[e.type] = (counts[e.type] || 0) + 1;
@@ -1001,16 +1359,25 @@
             dayKm += e.distance;
             daySpeedSum += e.speed;
             dayTreadCount++;
+            if (isThisMonth) monthKm += e.distance;
+            if (e.distance > prMaxKm) prMaxKm = e.distance;
+            if (e.speed > prMaxSpeed) prMaxSpeed = e.speed;
           } else if (e.type === 'strength') {
             hasWorkout = true;
             const v = e.sets * e.reps * e.weight;
             totalVolume += v;
             dayVol += v;
+            if (e.weight > prMaxDumbbell) prMaxDumbbell = e.weight;
           } else if (e.type === 'pushups') {
             hasWorkout = true;
-            totalPushups += (e.total || (e.sets * e.reps));
+            const tot = e.total || (e.sets * e.reps);
+            totalPushups += tot;
+            dayPushups += tot;
+            if (isThisMonth) monthPushups += tot;
           } else if (e.type === 'book') {
-            totalPages += (e.pages || 0);
+            const p = e.pages || 0;
+            totalPages += p;
+            if (isThisMonth) monthPages += p;
           } else if (e.type === 'game') {
             gameMin += e.minutes;
           } else if (e.type === 'movie') {
@@ -1020,24 +1387,22 @@
           }
         });
 
+        if (dayPushups > prMaxPushupsDay) prMaxPushupsDay = dayPushups;
         if (dayTreadCount > 0) {
           treadmillPoints.push({ date: k.slice(5), km: Number(dayKm.toFixed(2)), speed: Number((daySpeedSum / dayTreadCount).toFixed(1)) });
         }
-        if (dayVol > 0) {
-          strengthPoints.push({ date: k.slice(5), volume: dayVol });
-        }
+        if (dayVol > 0) strengthPoints.push({ date: k.slice(5), volume: dayVol });
         if (day.mood) {
           if (hasWorkout) moodWorkout.push(day.mood);
           else moodRest.push(day.mood);
         }
       });
 
-      // Racha actual de ejercicio
+      // Racha actual
       let streak = 0;
       const d = new Date();
       for (let i = 0; i < 365; i++) {
-        const k = formatDateKey(d);
-        const day = appData.days[k];
+        const day = appData.days[formatDateKey(d)];
         const trained = day && day.entries.some(e => ['treadmill', 'strength', 'pushups'].includes(e.type));
         if (trained) streak++;
         else if (i > 0) break;
@@ -1058,12 +1423,12 @@
         <div class="kpi-card">
           <div class="kpi-label">💪 Lagartijas</div>
           <div class="kpi-value" style="color: var(--pushups)">${totalPushups.toLocaleString()}</div>
-          <div class="kpi-sub">${counts.pushups} sesiones · Racha: ${streak}d</div>
+          <div class="kpi-sub">Racha actual: ${streak} días</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">📚 Libros</div>
+          <div class="kpi-label">📚 Lectura</div>
           <div class="kpi-value" style="color: var(--book)">${totalPages.toLocaleString()} pág</div>
-          <div class="kpi-sub">${counts.book} sesiones de lectura</div>
+          <div class="kpi-sub">${counts.book} sesiones</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">🎮 Videojuegos</div>
@@ -1075,6 +1440,31 @@
           <div class="kpi-value" style="color: var(--series)">${moviesCount} / ${episodesCount}</div>
           <div class="kpi-sub">${moviesCount} pelis · ${episodesCount} eps</div>
         </div>
+      `;
+
+      // Render Metas Mensuales
+      const pct = (val, max) => Math.min(100, Math.round((val / max) * 100));
+      document.getElementById('goalsContainer').innerHTML = `
+        <div class="goal-row">
+          <div class="goal-top"><span>🏃 Caminadora</span><span>${monthKm.toFixed(1)} / ${appData.goals.km} km (${pct(monthKm, appData.goals.km)}%)</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct(monthKm, appData.goals.km)}%; background: var(--treadmill);"></div></div>
+        </div>
+        <div class="goal-row">
+          <div class="goal-top"><span>💪 Lagartijas</span><span>${monthPushups} / ${appData.goals.pushups} (${pct(monthPushups, appData.goals.pushups)}%)</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct(monthPushups, appData.goals.pushups)}%; background: var(--pushups);"></div></div>
+        </div>
+        <div class="goal-row" style="margin-bottom:0;">
+          <div class="goal-top"><span>📚 Lectura</span><span>${monthPages} / ${appData.goals.pages} pág (${pct(monthPages, appData.goals.pages)}%)</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct(monthPages, appData.goals.pages)}%; background: var(--book);"></div></div>
+        </div>
+      `;
+
+      // Render Récords Personales
+      document.getElementById('prGrid').innerHTML = `
+        <div class="pr-box"><div class="pr-title">Mayor distancia (1 sesión)</div><div class="pr-val">${prMaxKm.toFixed(1)} km</div></div>
+        <div class="pr-box"><div class="pr-title">Mayor velocidad</div><div class="pr-val">${prMaxSpeed.toFixed(1)} km/h</div></div>
+        <div class="pr-box"><div class="pr-title">Más lagartijas (1 día)</div><div class="pr-val">${prMaxPushupsDay} reps</div></div>
+        <div class="pr-box"><div class="pr-title">Mancuerna más pesada</div><div class="pr-val">${prMaxDumbbell} kg</div></div>
       `;
 
       renderHeatmap();
@@ -1146,7 +1536,7 @@
       charts.category = new Chart(document.getElementById('categoryChart'), {
         type: 'doughnut',
         data: {
-          labels: ['Caminadora', 'Mancuernas', 'Lagartijas', 'Libros', 'Juegos', 'Películas', 'Series'],
+          labels: ['Caminadora', 'Mancuernas', 'Lagartijas', 'Lectura', 'Juegos', 'Películas', 'Series'],
           datasets: [{
             data: [counts.treadmill, counts.strength, counts.pushups, counts.book, counts.game, counts.movie, counts.series],
             backgroundColor: ['#2ea043', '#f78166', '#f0883e', '#db61a2', '#a371f7', '#d29922', '#39c5cf'],
@@ -1167,17 +1557,22 @@
       });
     }
 
-    // ===================== GITHUB TOKEN & GIST SYNC =====================
-    function updateSyncBadge() {
+    // ===================== GITHUB TOKEN & AUTO-SYNC =====================
+    function setBadge(state, text) {
       const badge = document.getElementById('syncBadge');
+      badge.className = 'sync-badge ' + state;
+      badge.textContent = text;
+    }
+
+    function updateSyncBadge() {
       const hasToken = !!localStorage.getItem(TOKEN_KEY);
-      badge.textContent = hasToken ? '☁️ GitHub Listo' : '☁️ Solo Local';
-      badge.classList.toggle('connected', hasToken);
+      setBadge(hasToken ? 'connected' : '', hasToken ? '☁️ GitHub Listo' : '☁️ Solo Local');
     }
 
     function loadSyncInputs() {
       document.getElementById('ghToken').value = localStorage.getItem(TOKEN_KEY) || '';
       document.getElementById('ghGistId').value = localStorage.getItem(GIST_KEY) || '';
+      document.getElementById('autoSyncToggle').checked = localStorage.getItem(AUTOSYNC_KEY) !== 'false';
     }
 
     function setStatus(msg, type = '') {
@@ -1189,23 +1584,28 @@
     function saveSyncConfig() {
       const token = document.getElementById('ghToken').value.trim();
       const gistId = document.getElementById('ghGistId').value.trim();
-      if (token) localStorage.setItem(TOKEN_KEY, token);
-      else localStorage.removeItem(TOKEN_KEY);
-      if (gistId) localStorage.setItem(GIST_KEY, gistId);
-      else localStorage.removeItem(GIST_KEY);
+      const auto = document.getElementById('autoSyncToggle').checked;
+      if (token) localStorage.setItem(TOKEN_KEY, token); else localStorage.removeItem(TOKEN_KEY);
+      if (gistId) localStorage.setItem(GIST_KEY, gistId); else localStorage.removeItem(GIST_KEY);
+      localStorage.setItem(AUTOSYNC_KEY, auto ? 'true' : 'false');
       updateSyncBadge();
       setStatus('Configuración guardada en este navegador.', 'ok');
     }
 
-    async function pushToGist() {
-      saveSyncConfig();
+    async function pushToGist(silent = false) {
+      if (!silent) saveSyncConfig();
       const token = localStorage.getItem(TOKEN_KEY);
       const gistId = localStorage.getItem(GIST_KEY);
-      if (!token) return setStatus('Ingresa tu GitHub Personal Access Token primero.', 'err');
+      if (!token) {
+        if (!silent) setStatus('Ingresa tu GitHub Personal Access Token primero.', 'err');
+        return;
+      }
 
-      setStatus('Subiendo datos a GitHub Gist...');
+      if (!silent) setStatus('Subiendo datos a GitHub Gist...');
+      setBadge('syncing', '☁️ Guardando...');
+
       const payload = {
-        description: 'ChronoLog OS — Respaldo Personal',
+        description: 'Bitácora Diaria — Respaldo Personal',
         public: false,
         files: { 'chronolog_data.json': { content: JSON.stringify(appData, null, 2) } }
       };
@@ -1218,13 +1618,16 @@
           headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github+json' },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error(`Error HTTP ${res.status}. Revisa que tu token tenga permiso "gist".`);
+        if (!res.ok) throw new Error(`Error HTTP ${res.status}. Revisa tu token.`);
         const json = await res.json();
         localStorage.setItem(GIST_KEY, json.id);
-        document.getElementById('ghGistId').value = json.id;
-        setStatus(`Sincronizado con éxito. Gist ID: ${json.id}`, 'ok');
+        const gistInput = document.getElementById('ghGistId');
+        if (gistInput) gistInput.value = json.id;
+        setBadge('connected', '☁️ Sincronizado');
+        if (!silent) setStatus(`Sincronizado con éxito. Gist ID: ${json.id}`, 'ok');
       } catch (err) {
-        setStatus(err.message, 'err');
+        setBadge('error', '⚠️ Error Sync');
+        if (!silent) setStatus(err.message, 'err');
       }
     }
 
@@ -1232,7 +1635,7 @@
       saveSyncConfig();
       const token = localStorage.getItem(TOKEN_KEY);
       const gistId = localStorage.getItem(GIST_KEY);
-      if (!token || !gistId) return setStatus('Necesitas tanto el Token como el Gist ID para descargar.', 'err');
+      if (!token || !gistId) return setStatus('Necesitas Token y Gist ID para descargar.', 'err');
 
       setStatus('Descargando datos desde GitHub...');
       try {
@@ -1243,8 +1646,12 @@
         const json = await res.json();
         const file = json.files['chronolog_data.json'];
         if (!file) throw new Error('No se encontró chronolog_data.json en ese Gist.');
-        appData = JSON.parse(file.content);
-        saveData();
+        const parsed = JSON.parse(file.content);
+        if (!parsed.library) parsed.library = [];
+        if (!parsed.routines) parsed.routines = [];
+        if (!parsed.goals) parsed.goals = { km: 50, pushups: 500, pages: 300 };
+        appData = parsed;
+        saveData(false);
         setStatus('Datos descargados y restaurados correctamente.', 'ok');
       } catch (err) {
         setStatus(err.message, 'err');
@@ -1256,7 +1663,7 @@
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `chronolog-backup-${formatDateKey(new Date())}.json`;
+      a.download = `bitacora-diaria-backup-${formatDateKey(new Date())}.json`;
       a.click();
     }
 
@@ -1268,6 +1675,9 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (!parsed.days) throw new Error('Formato inválido');
+          if (!parsed.library) parsed.library = [];
+          if (!parsed.routines) parsed.routines = [];
+          if (!parsed.goals) parsed.goals = { km: 50, pushups: 500, pages: 300 };
           appData = parsed;
           saveData();
           alert('Respaldo importado con éxito.');
@@ -1281,42 +1691,48 @@
     function loadSampleData() {
       const today = new Date();
       const samples = [
-        { offset: 0, mood: 5, note: 'Buen ritmo en la caminadora y terminé 30 páginas antes de dormir.', entries: [
+        { offset: 0, mood: 5, note: 'Buen ritmo en la caminadora y avancé bastante en la novela ligera.', entries: [
           { id: 's1', type: 'treadmill', duration: 35, distance: 4.2, speed: 7.2, calories: 310 },
           { id: 's2', type: 'strength', exercise: 'Curl de Bíceps', sets: 4, reps: 12, weight: 10 },
           { id: 's3', type: 'pushups', variant: 'Normales', sets: 3, reps: 20, total: 60 },
-          { id: 's4', type: 'book', title: 'Hábitos Atómicos', pages: 30, status: 'Leyendo', rating: 5 }
+          { id: 's4', type: 'book', format: 'Novela Ligera', volume: 'Vol. 12', title: 'Re:Zero', pages: 45, status: 'Leyendo', rating: 5 }
         ]},
-        { offset: 1, mood: 4, note: 'Día más tranquilo, algo de cardio y gaming.', entries: [
+        { offset: 1, mood: 4, note: 'Cardio suave y sesión de juegos.', entries: [
           { id: 's5', type: 'treadmill', duration: 40, distance: 5.0, speed: 7.5, calories: 360 },
           { id: 's6', type: 'game', title: 'Elden Ring', minutes: 90, platform: 'PC', status: 'Jugando' }
-        ]},
-        { offset: 2, mood: 4, note: 'Descanso de cardio, hice tren superior con mancuernas.', entries: [
-          { id: 's7', type: 'strength', exercise: 'Press de Pecho', sets: 4, reps: 10, weight: 15 },
-          { id: 's8', type: 'pushups', variant: 'Diamante', sets: 3, reps: 12, total: 36 },
-          { id: 's9', type: 'movie', title: 'Interstellar', minutes: 169, rating: 5 }
         ]}
       ];
-
       samples.forEach(s => {
         const d = new Date(today);
         d.setDate(today.getDate() - s.offset);
         appData.days[formatDateKey(d)] = { mood: s.mood, note: s.note, entries: s.entries };
       });
+      if (appData.library.length === 0) {
+        appData.library.push({ id: 'lib_demo1', type: 'book', title: 'Re:Zero', sub: 'Novela Ligera' });
+      }
       saveData();
       alert('Datos de ejemplo cargados.');
     }
 
     function clearAllData() {
       if (!confirm('¿Seguro que deseas borrar todos los registros locales?')) return;
-      appData = { days: {}, updatedAt: new Date().toISOString() };
+      appData = { days: {}, library: [], routines: [], goals: { km: 50, pushups: 500, pages: 300 }, updatedAt: new Date().toISOString() };
       saveData();
     }
 
-    // Cerrar modal con tecla Escape
+    // Atajos de teclado
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeDayModal();
+      if (e.key === 'Escape') { closeDayModal(); closeSearchModal(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearchModal();
+      }
     });
+
+    // Registrar Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    }
 
     // ===================== INICIALIZACIÓN =====================
     renderDynamicFields();
