@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChronoLog OS — Calendario & Analíticas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #21262d;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --treadmill: #2ea043;
+      --strength: #f78166;
+      --game: #a371f7;
+      --movie: #d29922;
+      --series: #39c5cf;
+      --danger: #f85149;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header & Nav */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+    .brand span { color: var(--accent); }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    .sync-badge {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .sync-badge.connected { border-color: var(--treadmill); color: #3fb950; }
+
+    /* Main Container */
+    main { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: var(--accent);
+      color: #0d1117;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+
+    /* Calendar Layout */
+    .calendar-layout {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .calendar-layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .cal-title { font-size: 1.2rem; font-weight: 700; text-transform: capitalize; }
+    .cal-controls { display: flex; gap: 6px; }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-day {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 86px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .cal-day:hover { border-color: var(--accent); }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .cal-day.selected { background: #1c2430; border-color: #79c0ff; }
+    .day-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 600; }
+    .day-mood { font-size: 0.8rem; }
+    .day-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.treadmill { background: var(--treadmill); }
+    .dot.strength { background: var(--strength); }
+    .dot.game { background: var(--game); }
+    .dot.movie { background: var(--movie); }
+    .dot.series { background: var(--series); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .legend span { display: flex; align-items: center; gap: 6px; }
+
+    /* Day Inspector Panel */
+    .panel-date { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; color: var(--accent); }
+    .mood-picker { display: flex; gap: 6px; margin-bottom: 12px; }
+    .mood-btn {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 0;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: 0.15s;
+    }
+    .mood-btn.active { border-color: var(--accent); background: #1f2d3d; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .form-full { grid-column: 1 / -1; }
+
+    .entries-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+    .entry-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .entry-item.treadmill { border-left-color: var(--treadmill); }
+    .entry-item.strength { border-left-color: var(--strength); }
+    .entry-item.game { border-left-color: var(--game); }
+    .entry-item.movie { border-left-color: var(--movie); }
+    .entry-item.series { border-left-color: var(--series); }
+    .entry-title { font-weight: 600; font-size: 0.9rem; }
+    .entry-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 2px 6px;
+    }
+    .del-btn:hover { color: var(--danger); }
+
+    /* Stats View */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); }
+    .kpi-value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+    .chart-box { position: relative; height: 270px; margin-top: 10px; }
+
+    /* Heatmap */
+    .heatmap-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .heatmap-wrapper { overflow-x: auto; padding-bottom: 6px; }
+    .heatmap-grid {
+      display: grid;
+      grid-template-rows: repeat(7, 13px);
+      grid-auto-flow: column;
+      gap: 3px;
+      width: max-content;
+    }
+    .hm-cell {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      background: #161b22;
+      border: 1px solid #21262d;
+    }
+    .hm-l1 { background: #0e4429; border-color: #0e4429; }
+    .hm-l2 { background: #006d32; border-color: #006d32; }
+    .hm-l3 { background: #26a641; border-color: #26a641; }
+    .hm-l4 { background: #39d353; border-color: #39d353; }
+
+    /* Sync View */
+    .sync-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .status-log {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 44px;
+    }
+    .status-log.ok { border-color: var(--treadmill); color: #3fb950; }
+    .status-log.err { border-color: var(--danger); color: var(--danger); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">📅 ChronoLog <span>OS</span></div>
+    <nav>
+      <button class="tab-btn active" onclick="switchView('calendar', this)">Calendario</button>
+      <button class="tab-btn" onclick="switchView('stats', this)">Estadísticas</button>
+      <button class="tab-btn" onclick="switchView('sync', this)">Token & Nube</button>
+    </nav>
+    <div id="syncBadge" class="sync-badge" onclick="switchView('sync', document.querySelectorAll('.tab-btn')[2])">
+      ☁️ Solo Local
+    </div>
+  </header>
+
+  <main>
+    <!-- VISTA 1: CALENDARIO -->
+    <section id="view-calendar" class="view active">
+      <div class="calendar-layout">
+        <div class="card">
+          <div class="cal-header">
+            <div class="cal-title" id="calMonthLabel"></div>
+            <div class="cal-controls">
+              <button class="btn btn-secondary btn-sm" onclick="changeMonth(-1)">◀</button>
+              <button class="btn btn-secondary btn-sm" onclick="goToday()">Hoy</button>
+              <button class="btn btn-secondary btn-sm" onclick="changeMonth(1)">▶</button>
+            </div>
+          </div>
+
+          <div class="cal-weekdays">
+            <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+
+          <div class="legend">
+            <span><i class="dot treadmill"></i> Caminadora</span>
+            <span><i class="dot strength"></i> Fuerza / Gym</span>
+            <span><i class="dot game"></i> Videojuegos</span>
+            <span><i class="dot movie"></i> Películas</span>
+            <span><i class="dot series"></i> Series</span>
+          </div>
+        </div>
+
+        <!-- PANEL LATERAL DEL DÍA -->
+        <div class="card">
+          <div class="panel-date" id="selectedDateLabel">Selecciona un día</div>
+
+          <label>Estado de ánimo del día</label>
+          <div class="mood-picker" id="moodPicker">
+            <button class="mood-btn" data-mood="1" onclick="setMood(1)">😫</button>
+            <button class="mood-btn" data-mood="2" onclick="setMood(2)">😕</button>
+            <button class="mood-btn" data-mood="3" onclick="setMood(3)">😐</button>
+            <button class="mood-btn" data-mood="4" onclick="setMood(4)">🙂</button>
+            <button class="mood-btn" data-mood="5" onclick="setMood(5)">🔥</button>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label>Nota rápida del día</label>
+            <input type="text" id="dayNote" placeholder="Ej. Buen entreno, dormí 7h..." onchange="saveDayNote()" />
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
+
+          <label>Agregar actividad</label>
+          <select id="entryType" onchange="renderDynamicFields()">
+            <option value="treadmill">🏃 Caminadora (Cardio)</option>
+            <option value="strength">🏋️ Entrenamiento de Fuerza</option>
+            <option value="game">🎮 Videojuego</option>
+            <option value="movie">🎬 Película</option>
+            <option value="series">📺 Serie</option>
+          </select>
+
+          <form id="entryForm" onsubmit="addEntry(event)">
+            <div class="form-grid" id="dynamicFields"></div>
+            <button type="submit" class="btn" style="width: 100%; margin-top: 12px;">+ Guardar en este día</button>
+          </form>
+
+          <div class="entries-list" id="entriesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: ESTADÍSTICAS -->
+    <section id="view-stats" class="view">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="heatmap-header">
+          <div>
+            <strong>Mapa de Calor (Últimos 365 días)</strong>
+            <div style="font-size: 0.8rem; color: var(--muted);">Constancia diaria según registros</div>
+          </div>
+          <select id="heatmapFilter" style="width: auto;" onchange="renderHeatmap()">
+            <option value="all">Todas las actividades</option>
+            <option value="workout">Todo Entrenamiento (Caminadora + Gym)</option>
+            <option value="treadmill">Solo Caminadora</option>
+            <option value="strength">Solo Fuerza / Gym</option>
+            <option value="game">Solo Videojuegos</option>
+            <option value="media">Películas y Series</option>
+          </select>
+        </div>
+        <div class="heatmap-wrapper">
+          <div class="heatmap-grid" id="heatmapGrid"></div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <strong>Progreso en Caminadora (km y velocidad)</strong>
+          <div class="chart-box"><canvas id="treadmillChart"></canvas></div>
+        </div>
+        <div class="card">
+          <strong>Volumen de Fuerza (Tonelaje kg por sesión)</strong>
+          <div class="chart-box"><canvas id="strengthChart"></canvas></div>
+        </div>
+        <div class="card">
+          <strong>Distribución de Actividades</strong>
+          <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+        </div>
+        <div class="card">
+          <strong>Correlación: Ánimo vs. Entrenamiento</strong>
+          <div class="chart-box"><canvas id="moodChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: TOKEN & SINCRONIZACIÓN -->
+    <section id="view-sync" class="view">
+      <div class="sync-grid">
+        <div class="card">
+          <h3 style="margin-bottom: 8px;">🔐 Sincronización con GitHub Token (Gist Secreto)</h3>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 14px;">
+            Tu token se guarda <strong>únicamente en este navegador</strong>. Al sincronizar, se crea o actualiza un Gist privado en tu cuenta de GitHub con tu historial en JSON.
+          </p>
+
+          <div style="margin-bottom: 10px;">
+            <label>GitHub Personal Access Token (permiso: gist)</label>
+            <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+          </div>
+          <div style="margin-bottom: 14px;">
+            <label>Gist ID (déjalo vacío la primera vez para crear uno nuevo)</label>
+            <input type="text" id="ghGistId" placeholder="Se generará automáticamente al subir..." />
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn" onclick="saveSyncConfig()">Guardar Config</button>
+            <button class="btn btn-secondary" onclick="pushToGist()">⬆️ Subir a GitHub</button>
+            <button class="btn btn-secondary" onclick="pullFromGist()">⬇️ Descargar de GitHub</button>
+          </div>
+
+          <div id="syncStatus" class="status-log">Listo para configurar.</div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 8px;">💾 Respaldo Local y Datos de Prueba</h3>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 14px;">
+            Exporta tu base de datos en cualquier momento o carga datos de ejemplo para probar las gráficas de inmediato.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="btn btn-secondary" onclick="exportJSON()">📥 Descargar Backup (.json)</button>
+            <label class="btn btn-secondary" style="text-align: center; cursor: pointer;">
+              📤 Importar Backup (.json)
+              <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+            </label>
+            <button class="btn btn-secondary" onclick="loadSampleData()">🧪 Cargar Datos de Ejemplo</button>
+            <button class="btn btn-danger" onclick="clearAllData()">🗑️ Borrar Todos los Datos Locales</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===================== ESTADO Y ALMACENAMIENTO =====================
+    const STORAGE_KEY = 'chronolog_os_data_v1';
+    const TOKEN_KEY = 'chronolog_gh_token';
+    const GIST_KEY = 'chronolog_gh_gist_id';
+
+    let appData = loadData();
+    let currentDate = new Date();
+    let viewYear = currentDate.getFullYear();
+    let viewMonth = currentDate.getMonth();
+    let selectedDateKey = formatDateKey(currentDate);
+    let charts = {};
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { days: {}, updatedAt: new Date().toISOString() };
+    }
+
+    function saveData() {
+      appData.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      renderCalendar();
+      renderDayPanel();
+    }
+
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getDayObj(key) {
+      if (!appData.days[key]) {
+        appData.days[key] = { mood: null, note: '', entries: [] };
+      }
+      return appData.days[key];
+    }
+
+    // ===================== NAVEGACIÓN =====================
+    function switchView(viewName, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${viewName}`).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      if (viewName === 'stats') renderStats();
+      if (viewName === 'sync') loadSyncInputs();
+    }
+
+    // ===================== CALENDARIO =====================
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    }
+
+    function goToday() {
+      const now = new Date();
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      selectedDateKey = formatDateKey(now);
+      renderCalendar();
+      renderDayPanel();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calGrid');
+      const label = document.getElementById('calMonthLabel');
+      const monthDate = new Date(viewYear, viewMonth, 1);
+      label.textContent = monthDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+
+      grid.innerHTML = '';
+      // Lunes = 0 ... Domingo = 6
+      let startDay = monthDate.getDay() - 1;
+      if (startDay < 0) startDay = 6;
+
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const todayKey = formatDateKey(new Date());
+      const moodIcons = { 1: '😫', 2: '😕', 3: '😐', 4: '🙂', 5: '🔥' };
+
+      for (let i = 0; i < startDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day empty';
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayData = appData.days[key];
+        const cell = document.createElement('div');
+        cell.className = 'cal-day';
+        if (key === todayKey) cell.classList.add('today');
+        if (key === selectedDateKey) cell.classList.add('selected');
+
+        let dotsHtml = '';
+        if (dayData && dayData.entries.length > 0) {
+          const types = [...new Set(dayData.entries.map(e => e.type))];
+          dotsHtml = types.map(t => `<span class="dot ${t}"></span>`).join('');
+        }
+
+        const moodEmoji = dayData && dayData.mood ? moodIcons[dayData.mood] : '';
+        cell.innerHTML = `
+          <div class="day-top">
+            <span>${d}</span>
+            <span class="day-mood">${moodEmoji}</span>
+          </div>
+          <div class="day-dots">${dotsHtml}</div>
+        `;
+        cell.onclick = () => {
+          selectedDateKey = key;
+          renderCalendar();
+          renderDayPanel();
+        };
+        grid.appendChild(cell);
+      }
+    }
+
+    // ===================== PANEL DEL DÍA =====================
+    function renderDayPanel() {
+      const [y, m, d] = selectedDateKey.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      document.getElementById('selectedDateLabel').textContent =
+        dateObj.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+      const dayData = appData.days[selectedDateKey] || { mood: null, note: '', entries: [] };
+
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.mood) === dayData.mood);
+      });
+      document.getElementById('dayNote').value = dayData.note || '';
+
+      const list = document.getElementById('entriesList');
+      list.innerHTML = '';
+
+      if (dayData.entries.length === 0) {
+        list.innerHTML = '<div style="color: var(--muted); font-size: 0.85rem; text-align:center; padding: 14px;">Sin actividades registradas este día.</div>';
+        return;
+      }
+
+      dayData.entries.forEach(entry => {
+        const div = document.createElement('div');
+        div.className = `entry-item ${entry.type}`;
+        div.innerHTML = `
+          <div>
+            <div class="entry-title">${formatEntryTitle(entry)}</div>
+            <div class="entry-meta">${formatEntryMeta(entry)}</div>
+          </div>
+          <button class="del-btn" title="Eliminar" onclick="deleteEntry('${entry.id}')">✕</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function formatEntryTitle(e) {
+      if (e.type === 'treadmill') return `🏃 Caminadora — ${e.mode || 'Carrera/Caminata'}`;
+      if (e.type === 'strength') return `🏋️ ${e.exercise}`;
+      if (e.type === 'game') return `🎮 ${e.title}`;
+      if (e.type === 'movie') return `🎬 ${e.title}`;
+      if (e.type === 'series') return `📺 ${e.title}`;
+      return e.title || 'Actividad';
+    }
+
+    function formatEntryMeta(e) {
+      if (e.type === 'treadmill') {
+        return `${e.duration} min · ${e.distance} km · ${e.speed} km/h · Incl: ${e.incline}% · ~${e.calories} kcal`;
+      }
+      if (e.type === 'strength') {
+        const vol = (e.sets * e.reps * e.weight).toFixed(0);
+        return `${e.sets} series × ${e.reps} reps @ ${e.weight} kg (Volumen: ${vol} kg)`;
+      }
+      if (e.type === 'game') {
+        return `${e.minutes} min · ${e.platform || 'PC'} · ${e.status || 'Jugando'}`;
+      }
+      if (e.type === 'movie') {
+        return `${e.minutes} min · ${'⭐'.repeat(e.rating || 3)}`;
+      }
+      if (e.type === 'series') {
+        return `${e.episode || ''} (${e.episodesCount || 1} ep.) · ${'⭐'.repeat(e.rating || 3)}`;
+      }
+      return '';
+    }
+
+    function setMood(val) {
+      const day = getDayObj(selectedDateKey);
+      day.mood = day.mood === val ? null : val;
+      saveData();
+    }
+
+    function saveDayNote() {
+      const day = getDayObj(selectedDateKey);
+      day.note = document.getElementById('dayNote').value.trim();
+      saveData();
+    }
+
+    function renderDynamicFields() {
+      const type = document.getElementById('entryType').value;
+      const box = document.getElementById('dynamicFields');
+
+      if (type === 'treadmill') {
+        box.innerHTML = `
+          <div class="form-full">
+            <label>Modalidad</label>
+            <select id="f_mode">
+              <option value="Caminata rápida">Caminata rápida</option>
+              <option value="Trote continuo">Trote continuo</option>
+              <option value="Intervalos HIIT">Intervalos HIIT</option>
+              <option value="Inclinación (12-3-30)">Inclinación (12-3-30)</option>
+            </select>
+          </div>
+          <div><label>Duración (min)</label><input id="f_duration" type="number" min="1" step="1" required placeholder="30"></div>
+          <div><label>Distancia (km)</label><input id="f_distance" type="number" min="0.1" step="0.1" required placeholder="3.5"></div>
+          <div><label>Velocidad prom. (km/h)</label><input id="f_speed" type="number" min="1" step="0.1" required placeholder="6.5"></div>
+          <div><label>Inclinación (%)</label><input id="f_incline" type="number" min="0" max="25" step="0.5" value="2"></div>
+          <div class="form-full"><label>Calorías (opcional, se calcula si lo dejas vacío)</label><input id="f_calories" type="number" placeholder="Automático"></div>
+        `;
+      } else if (type === 'strength') {
+        box.innerHTML = `
+          <div class="form-full">
+            <label>Ejercicio</label>
+            <input id="f_exercise" type="text" list="exerciseList" required placeholder="Ej. Press Banca, Sentadilla...">
+            <datalist id="exerciseList">
+              <option value="Press Banca"><option value="Sentadilla"><option value="Peso Muerto">
+              <option value="Press Militar"><option value="Remo con Barra"><option value="Dominadas">
+              <option value="Curl de Bíceps"><option value="Prensa de Piernas">
+            </datalist>
+          </div>
+          <div><label>Series</label><input id="f_sets" type="number" min="1" required value="4"></div>
+          <div><label>Repeticiones</label><input id="f_reps" type="number" min="1" required value="10"></div>
+          <div class="form-full"><label>Peso (kg)</label><input id="f_weight" type="number" min="0" step="0.5" required placeholder="50"></div>
+        `;
+      } else if (type === 'game') {
+        box.innerHTML = `
+          <div class="form-full"><label>Nombre del videojuego</label><input id="f_title" type="text" required placeholder="Ej. Elden Ring"></div>
+          <div><label>Minutos jugados</label><input id="f_minutes" type="number" min="5" required placeholder="90"></div>
+          <div><label>Plataforma</label><input id="f_platform" type="text" placeholder="PC / PS5 / Switch"></div>
+          <div class="form-full">
+            <label>Estado</label>
+            <select id="f_status">
+              <option value="Jugando">Jugando</option>
+              <option value="Completado">Completado</option>
+              <option value="Multijugador">Multijugador</option>
+            </select>
+          </div>
+        `;
+      } else if (type === 'movie') {
+        box.innerHTML = `
+          <div class="form-full"><label>Título de la película</label><input id="f_title" type="text" required placeholder="Ej. Interstellar"></div>
+          <div><label>Duración (min)</label><input id="f_minutes" type="number" min="10" value="120"></div>
+          <div>
+            <label>Calificación</label>
+            <select id="f_rating">
+              <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+              <option value="4" selected>⭐⭐⭐⭐ (4)</option>
+              <option value="3">⭐⭐⭐ (3)</option>
+              <option value="2">⭐⭐ (2)</option>
+              <option value="1">⭐ (1)</option>
+            </select>
+          </div>
+        `;
+      } else if (type === 'series') {
+        box.innerHTML = `
+          <div class="form-full"><label>Nombre de la serie</label><input id="f_title" type="text" required placeholder="Ej. Severance"></div>
+          <div><label>Episodio / Temp.</label><input id="f_episode" type="text" placeholder="Ej. T1E04"></div>
+          <div><label>Cant. episodios</label><input id="f_epCount" type="number" min="1" value="1"></div>
+          <div class="form-full">
+            <label>Calificación</label>
+            <select id="f_rating">
+              <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+              <option value="4" selected>⭐⭐⭐⭐ (4)</option>
+              <option value="3">⭐⭐⭐ (3)</option>
+              <option value="2">⭐⭐ (2)</option>
+              <option value="1">⭐ (1)</option>
+            </select>
+          </div>
+        `;
+      }
+    }
+
+    function addEntry(ev) {
+      ev.preventDefault();
+      const type = document.getElementById('entryType').value;
+      const day = getDayObj(selectedDateKey);
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      let entry = { id, type };
+
+      if (type === 'treadmill') {
+        const duration = Number(document.getElementById('f_duration').value);
+        const distance = Number(document.getElementById('f_distance').value);
+        const speed = Number(document.getElementById('f_speed').value);
+        const incline = Number(document.getElementById('f_incline').value) || 0;
+        const calInput = document.getElementById('f_calories').value;
+        // Estimación simple de calorías basada en distancia e inclinación
+        const estCal = Math.round(distance * (62 + incline * 4.5));
+        entry = { ...entry, mode: document.getElementById('f_mode').value, duration, distance, speed, incline, calories: calInput ? Number(calInput) : estCal };
+      } else if (type === 'strength') {
+        entry = {
+          ...entry,
+          exercise: document.getElementById('f_exercise').value.trim(),
+          sets: Number(document.getElementById('f_sets').value),
+          reps: Number(document.getElementById('f_reps').value),
+          weight: Number(document.getElementById('f_weight').value)
+        };
+      } else if (type === 'game') {
+        entry = {
+          ...entry,
+          title: document.getElementById('f_title').value.trim(),
+          minutes: Number(document.getElementById('f_minutes').value),
+          platform: document.getElementById('f_platform').value.trim() || 'PC',
+          status: document.getElementById('f_status').value
+        };
+      } else if (type === 'movie') {
+        entry = {
+          ...entry,
+          title: document.getElementById('f_title').value.trim(),
+          minutes: Number(document.getElementById('f_minutes').value) || 120,
+          rating: Number(document.getElementById('f_rating').value)
+        };
+      } else if (type === 'series') {
+        entry = {
+          ...entry,
+          title: document.getElementById('f_title').value.trim(),
+          episode: document.getElementById('f_episode').value.trim(),
+          episodesCount: Number(document.getElementById('f_epCount').value) || 1,
+          rating: Number(document.getElementById('f_rating').value)
+        };
+      }
+
+      day.entries.push(entry);
+      saveData();
+      document.getElementById('entryForm').reset();
+      renderDynamicFields();
+    }
+
+    function deleteEntry(id) {
+      const day = appData.days[selectedDateKey];
+      if (!day) return;
+      day.entries = day.entries.filter(e => e.id !== id);
+      saveData();
+    }
+
+    // ===================== ESTADÍSTICAS =====================
+    function renderStats() {
+      const keys = Object.keys(appData.days).sort();
+      let totalKm = 0, totalTreadmillMin = 0, totalKcal = 0;
+      let totalVolume = 0, gameMin = 0, moviesCount = 0, episodesCount = 0;
+      const counts = { treadmill: 0, strength: 0, game: 0, movie: 0, series: 0 };
+
+      const treadmillPoints = [];
+      const strengthPoints = [];
+      let moodWorkout = [], moodRest = [];
+
+      keys.forEach(k => {
+        const day = appData.days[k];
+        let dayKm = 0, daySpeedSum = 0, dayTreadCount = 0;
+        let dayVol = 0, hasWorkout = false;
+
+        day.entries.forEach(e => {
+          counts[e.type] = (counts[e.type] || 0) + 1;
+          if (e.type === 'treadmill') {
+            hasWorkout = true;
+            totalKm += e.distance;
+            totalTreadmillMin += e.duration;
+            totalKcal += e.calories || 0;
+            dayKm += e.distance;
+            daySpeedSum += e.speed;
+            dayTreadCount++;
+          } else if (e.type === 'strength') {
+            hasWorkout = true;
+            const v = e.sets * e.reps * e.weight;
+            totalVolume += v;
+            dayVol += v;
+          } else if (e.type === 'game') {
+            gameMin += e.minutes;
+          } else if (e.type === 'movie') {
+            moviesCount++;
+          } else if (e.type === 'series') {
+            episodesCount += (e.episodesCount || 1);
+          }
+        });
+
+        if (dayTreadCount > 0) {
+          treadmillPoints.push({ date: k.slice(5), km: Number(dayKm.toFixed(2)), speed: Number((daySpeedSum / dayTreadCount).toFixed(1)) });
+        }
+        if (dayVol > 0) {
+          strengthPoints.push({ date: k.slice(5), volume: dayVol });
+        }
+        if (day.mood) {
+          if (hasWorkout) moodWorkout.push(day.mood);
+          else moodRest.push(day.mood);
+        }
+      });
+
+      // Calcular racha actual de ejercicio
+      let streak = 0;
+      const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const k = formatDateKey(d);
+        const day = appData.days[k];
+        const trained = day && day.entries.some(e => e.type === 'treadmill' || e.type === 'strength');
+        if (trained) streak++;
+        else if (i > 0) break;
+        d.setDate(d.getDate() - 1);
+      }
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">🏃 Total Caminadora</div>
+          <div class="kpi-value" style="color: var(--treadmill)">${totalKm.toFixed(1)} km</div>
+          <div class="kpi-sub">${totalTreadmillMin} min · ~${totalKcal.toLocaleString()} kcal</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">🏋️ Volumen Levantado</div>
+          <div class="kpi-value" style="color: var(--strength)">${(totalVolume / 1000).toFixed(1)} t</div>
+          <div class="kpi-sub">${totalVolume.toLocaleString()} kg totales</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">🔥 Racha de Entreno</div>
+          <div class="kpi-value">${streak} días</div>
+          <div class="kpi-sub">Caminadora o fuerza seguidos</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">🎮 Tiempo en Juegos</div>
+          <div class="kpi-value" style="color: var(--game)">${(gameMin / 60).toFixed(1)} h</div>
+          <div class="kpi-sub">${counts.game} sesiones registradas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">🎬 Cine & Series</div>
+          <div class="kpi-value" style="color: var(--series)">${moviesCount} / ${episodesCount}</div>
+          <div class="kpi-sub">${moviesCount} películas · ${episodesCount} episodios</div>
+        </div>
+      `;
+
+      renderHeatmap();
+      renderCharts(treadmillPoints, strengthPoints, counts, moodWorkout, moodRest);
+    }
+
+    function renderHeatmap() {
+      const filter = document.getElementById('heatmapFilter').value;
+      const grid = document.getElementById('heatmapGrid');
+      grid.innerHTML = '';
+
+      const today = new Date();
+      const start = new Date();
+      start.setDate(today.getDate() - 364);
+
+      for (let i = 0; i < 365; i++) {
+        const cur = new Date(start);
+        cur.setDate(start.getDate() + i);
+        const key = formatDateKey(cur);
+        const day = appData.days[key];
+
+        let count = 0;
+        if (day) {
+          count = day.entries.filter(e => {
+            if (filter === 'all') return true;
+            if (filter === 'workout') return e.type === 'treadmill' || e.type === 'strength';
+            if (filter === 'media') return e.type === 'movie' || e.type === 'series';
+            return e.type === filter;
+          }).length;
+        }
+
+        const cell = document.createElement('div');
+        cell.className = 'hm-cell';
+        if (count === 1) cell.classList.add('hm-l1');
+        else if (count === 2) cell.classList.add('hm-l2');
+        else if (count === 3) cell.classList.add('hm-l3');
+        else if (count >= 4) cell.classList.add('hm-l4');
+        cell.title = `${key}: ${count} registros`;
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderCharts(treadmillPts, strengthPts, counts, moodW, moodR) {
+      Object.values(charts).forEach(c => c.destroy());
+      const textColor = '#8b949e';
+      const gridColor = '#21262d';
+
+      charts.treadmill = new Chart(document.getElementById('treadmillChart'), {
+        type: 'line',
+        data: {
+          labels: treadmillPts.slice(-15).map(p => p.date),
+          datasets: [
+            { label: 'Distancia (km)', data: treadmillPts.slice(-15).map(p => p.km), borderColor: '#2ea043', backgroundColor: 'rgba(46,160,67,0.15)', fill: true, tension: 0.3 },
+            { label: 'Velocidad (km/h)', data: treadmillPts.slice(-15).map(p => p.speed), borderColor: '#58a6ff', tension: 0.3 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { x: { ticks: { color: textColor }, grid: { color: gridColor } }, y: { ticks: { color: textColor }, grid: { color: gridColor } } } }
+      });
+
+      charts.strength = new Chart(document.getElementById('strengthChart'), {
+        type: 'bar',
+        data: {
+          labels: strengthPts.slice(-15).map(p => p.date),
+          datasets: [{ label: 'Volumen total (kg)', data: strengthPts.slice(-15).map(p => p.volume), backgroundColor: '#f78166', borderRadius: 5 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { x: { ticks: { color: textColor }, grid: { color: gridColor } }, y: { ticks: { color: textColor }, grid: { color: gridColor } } } }
+      });
+
+      charts.category = new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Caminadora', 'Fuerza', 'Juegos', 'Películas', 'Series'],
+          datasets: [{ data: [counts.treadmill, counts.strength, counts.game, counts.movie, counts.series], backgroundColor: ['#2ea043', '#f78166', '#a371f7', '#d29922', '#39c5cf'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: textColor } } } }
+      });
+
+      const avg = arr => arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) : 0;
+      charts.mood = new Chart(document.getElementById('moodChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Días con Entrenamiento', 'Días sin Entrenamiento'],
+          datasets: [{ label: 'Ánimo promedio (1 a 5)', data: [avg(moodW), avg(moodR)], backgroundColor: ['#2ea043', '#8b949e'], borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { y: { min: 0, max: 5, ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { display: false } } } }
+      });
+    }
+
+    // ===================== GITHUB TOKEN & GIST SYNC =====================
+    function updateSyncBadge() {
+      const badge = document.getElementById('syncBadge');
+      const hasToken = !!localStorage.getItem(TOKEN_KEY);
+      badge.textContent = hasToken ? '☁️ GitHub Listo' : '☁️ Solo Local';
+      badge.classList.toggle('connected', hasToken);
+    }
+
+    function loadSyncInputs() {
+      document.getElementById('ghToken').value = localStorage.getItem(TOKEN_KEY) || '';
+      document.getElementById('ghGistId').value = localStorage.getItem(GIST_KEY) || '';
+    }
+
+    function setStatus(msg, type = '') {
+      const el = document.getElementById('syncStatus');
+      el.textContent = msg;
+      el.className = 'status-log ' + type;
+    }
+
+    function saveSyncConfig() {
+      const token = document.getElementById('ghToken').value.trim();
+      const gistId = document.getElementById('ghGistId').value.trim();
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+      if (gistId) localStorage.setItem(GIST_KEY, gistId);
+      else localStorage.removeItem(GIST_KEY);
+      updateSyncBadge();
+      setStatus('Configuración guardada en este navegador.', 'ok');
+    }
+
+    async function pushToGist() {
+      saveSyncConfig();
+      const token = localStorage.getItem(TOKEN_KEY);
+      const gistId = localStorage.getItem(GIST_KEY);
+      if (!token) return setStatus('Ingresa tu GitHub Personal Access Token primero.', 'err');
+
+      setStatus('Subiendo datos a GitHub Gist...');
+      const payload = {
+        description: 'ChronoLog OS — Respaldo Personal',
+        public: false,
+        files: { 'chronolog_data.json': { content: JSON.stringify(appData, null, 2) } }
+      };
+
+      try {
+        const url = gistId ? `https://api.github.com/gists/${gistId}` : 'https://api.github.com/gists';
+        const method = gistId ? 'PATCH' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github+json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`Error HTTP ${res.status}. Revisa que tu token tenga permiso "gist".`);
+        const json = await res.json();
+        localStorage.setItem(GIST_KEY, json.id);
+        document.getElementById('ghGistId').value = json.id;
+        setStatus(`Sincronizado con éxito. Gist ID: ${json.id} (guárdalo para usarlo en otro dispositivo).`, 'ok');
+      } catch (err) {
+        setStatus(err.message, 'err');
+      }
+    }
+
+    async function pullFromGist() {
+      saveSyncConfig();
+      const token = localStorage.getItem(TOKEN_KEY);
+      const gistId = localStorage.getItem(GIST_KEY);
+      if (!token || !gistId) return setStatus('Necesitas tanto el Token como el Gist ID para descargar.', 'err');
+
+      setStatus('Descargando datos desde GitHub...');
+      try {
+        const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+          headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) throw new Error(`Error HTTP ${res.status}. Verifica tu Token y Gist ID.`);
+        const json = await res.json();
+        const file = json.files['chronolog_data.json'];
+        if (!file) throw new Error('No se encontró chronolog_data.json en ese Gist.');
+        appData = JSON.parse(file.content);
+        saveData();
+        setStatus('Datos descargados y restaurados correctamente.', 'ok');
+      } catch (err) {
+        setStatus(err.message, 'err');
+      }
+    }
+
+    // ===================== BACKUP LOCAL Y DATOS DEMO =====================
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `chronolog-backup-${formatDateKey(new Date())}.json`;
+      a.click();
+    }
+
+    function importJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.days) throw new Error('Formato inválido');
+          appData = parsed;
+          saveData();
+          alert('Respaldo importado con éxito.');
+        } catch (err) {
+          alert('No se pudo leer el archivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleData() {
+      const today = new Date();
+      const samples = [
+        { offset: 0, mood: 5, note: 'Excelente sesión de cardio y fuerza', entries: [
+          { id: 's1', type: 'treadmill', mode: 'Inclinación (12-3-30)', duration: 30, distance: 2.8, speed: 5.5, incline: 12, calories: 325 },
+          { id: 's2', type: 'strength', exercise: 'Press Banca', sets: 4, reps: 10, weight: 65 },
+          { id: 's3', type: 'series', title: 'Severance', episode: 'T2E03', episodesCount: 1, rating: 5 }
+        ]},
+        { offset: 1, mood: 4, note: 'Día de trote suave', entries: [
+          { id: 's4', type: 'treadmill', mode: 'Trote continuo', duration: 40, distance: 5.2, speed: 7.8, incline: 1.5, calories: 358 },
+          { id: 's5', type: 'game', title: 'Elden Ring', minutes: 120, platform: 'PC', status: 'Jugando' }
+        ]},
+        { offset: 2, mood: 3, note: 'Descanso activo', entries: [
+          { id: 's6', type: 'movie', title: 'Dune: Parte Dos', minutes: 166, rating: 5 }
+        ]},
+        { offset: 3, mood: 5, note: 'Pierna pesada + intervalos', entries: [
+          { id: 's7', type: 'treadmill', mode: 'Intervalos HIIT', duration: 25, distance: 3.6, speed: 8.6, incline: 3, calories: 272 },
+          { id: 's8', type: 'strength', exercise: 'Sentadilla', sets: 4, reps: 8, weight: 90 }
+        ]},
+        { offset: 5, mood: 4, note: '', entries: [
+          { id: 's9', type: 'treadmill', mode: 'Caminata rápida', duration: 45, distance: 4.5, speed: 6.0, incline: 4, calories: 360 },
+          { id: 's10', type: 'game', title: 'Hollow Knight', minutes: 75, platform: 'Switch', status: 'Completado' }
+        ]}
+      ];
+
+      samples.forEach(s => {
+        const d = new Date(today);
+        d.setDate(today.getDate() - s.offset);
+        appData.days[formatDateKey(d)] = { mood: s.mood, note: s.note, entries: s.entries };
+      });
+      saveData();
+      alert('Datos de ejemplo cargados. Revisa el Calendario y la pestaña Estadísticas.');
+    }
+
+    function clearAllData() {
+      if (!confirm('¿Seguro que deseas borrar todos los registros locales?')) return;
+      appData = { days: {}, updatedAt: new Date().toISOString() };
+      saveData();
+    }
+
+    // ===================== INICIALIZACIÓN =====================
+    renderDynamicFields();
+    renderCalendar();
+    renderDayPanel();
+    updateSyncBadge();
+  </script>
+</body>
+</html>
