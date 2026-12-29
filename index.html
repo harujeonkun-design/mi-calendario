@@ -636,7 +636,7 @@
       <div class="card" style="margin-bottom: 20px;">
         <h3 style="margin-bottom: 8px;">📖 Mi Biblioteca</h3>
         <p style="font-size: 0.83rem; color: var(--muted); margin-bottom: 14px;">
-          Organiza tus lecturas, animes, juegos, series y películas. Haz clic en cualquier tarjeta para ver su historial y escribir una reseña.
+          Organiza tus lecturas, animes, juegos, series y películas. Todo lo que registres en el calendario también aparecerá aquí automáticamente.
         </p>
 
         <form onsubmit="addLibraryItem(event)">
@@ -1420,8 +1420,85 @@
         day.entries.push(entry);
       }
 
+      syncEntryToLibrary(entry);
       cancelEdit();
       saveData();
+    }
+
+    function syncEntryToLibrary(entry) {
+      const mediaTypes = ['book', 'anime', 'game', 'series', 'movie'];
+      if (!mediaTypes.includes(entry.type) || !entry.title) return;
+
+      const normalizedTitle = entry.title.trim().toLowerCase();
+      const existing = appData.library.find(
+        item => item.type === entry.type && item.title.trim().toLowerCase() === normalizedTitle
+      );
+
+      const isFinished = entry.type === 'movie' || entry.status === 'Terminado' || entry.status === 'Completado';
+
+      if (existing) {
+        if (isFinished) existing.status = 'Terminado';
+        if (!existing.rating && entry.rating) existing.rating = entry.rating;
+        return;
+      }
+
+      const newItem = {
+        id: 'lib_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        type: entry.type,
+        title: entry.title.trim(),
+        sub: entry.format || entry.platform || '',
+        status: isFinished ? 'Terminado' : 'En progreso',
+        image: '',
+        rating: entry.rating || 0,
+        review: ''
+      };
+
+      appData.library.push(newItem);
+      fetchCoverInBackground(newItem);
+    }
+
+    async function fetchCoverInBackground(item) {
+      try {
+        let imgUrl = '';
+        const q = encodeURIComponent(item.title);
+        const sub = (item.sub || '').toLowerCase();
+
+        if (item.type === 'anime') {
+          const r = await fetch(`https://api.jikan.moe/v4/anime?q=${q}&limit=1`);
+          const j = await r.json();
+          imgUrl = j.data?.[0]?.images?.jpg?.large_image_url || '';
+        } else if (item.type === 'book') {
+          const preferJikan = sub.includes('novela') || sub.includes('manga') || sub.includes('ln');
+          if (preferJikan) {
+            const r = await fetch(`https://api.jikan.moe/v4/manga?q=${q}&limit=1`);
+            const j = await r.json();
+            imgUrl = j.data?.[0]?.images?.jpg?.large_image_url || '';
+          }
+          if (!imgUrl) {
+            const r = await fetch(`https://openlibrary.org/search.json?q=${q}&limit=3`);
+            const j = await r.json();
+            const doc = j.docs?.find(d => d.cover_i);
+            if (doc) imgUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`;
+          }
+          if (!imgUrl && !preferJikan) {
+            const r = await fetch(`https://api.jikan.moe/v4/manga?q=${q}&limit=1`);
+            const j = await r.json();
+            imgUrl = j.data?.[0]?.images?.jpg?.large_image_url || '';
+          }
+        } else {
+          const r = await fetch(`https://itunes.apple.com/search?term=${q}&limit=1`);
+          const j = await r.json();
+          if (j.results?.[0]?.artworkUrl100) {
+            imgUrl = j.results[0].artworkUrl100.replace('100x100bb', '600x600bb');
+          }
+        }
+
+        if (imgUrl) {
+          item.image = imgUrl;
+          saveData();
+          if (document.getElementById('view-library').classList.contains('active')) renderLibrary();
+        }
+      } catch (e) {}
     }
 
     function deleteEntry(id) {
@@ -1451,7 +1528,6 @@
           const j = await r.json();
           imgUrl = j.data?.[0]?.images?.jpg?.large_image_url || j.data?.[0]?.images?.jpg?.image_url || '';
         } else if (type === 'book') {
-          // Si menciona novela/manga o por defecto probamos Jikan Manga/LN primero si aplica, o OpenLibrary
           const preferJikan = sub.includes('novela') || sub.includes('manga') || sub.includes('ln');
           if (preferJikan) {
             const r = await fetch(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(title)}&limit=1`);
@@ -1470,7 +1546,6 @@
             imgUrl = j.data?.[0]?.images?.jpg?.large_image_url || '';
           }
         } else {
-          // Para series, pelis o juegos probamos iTunes Search API (pública, sin key, con portadas)
           const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(title)}&limit=1`);
           const j = await r.json();
           if (j.results?.[0]?.artworkUrl100) {
@@ -1557,7 +1632,6 @@
       const icons = { book: '📚', anime: '🎌', series: '📺', game: '🎮', movie: '🎬' };
       document.getElementById('libDetailTitle').textContent = `${icons[item.type] || ''} ${item.title}`;
 
-      // Buscar historial en el calendario
       const history = [];
       let totalMin = 0, totalEps = 0;
       const q = item.title.toLowerCase();
